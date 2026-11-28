@@ -83,7 +83,7 @@ if [[ -n $todo_pkg ]]; then
   if omarchy-pkg-add "$todo_pkg" 2>/tmp/todo.err; then
     die "a todo package ($todo_pkg) must fail"
   fi
-  grep -q "Not packaged for Omadora yet" /tmp/todo.err || die "a todo package must say why it failed"
+  grep -qF "Not packaged for Omadora yet: $todo_pkg" /tmp/todo.err || die "a todo package must say which package failed and why"
 fi
 omarchy-pkg-drop fd || die "omarchy-pkg-drop failed"
 rpm -q --quiet fd-find && die "omarchy-pkg-drop fd left fd-find installed"

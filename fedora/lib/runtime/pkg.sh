@@ -28,7 +28,8 @@ omadora_as_root() {
 
 # Print "<source>\t<name>\t<note>" for every Fedora package, Flathub app or
 # mise tool behind the Arch names given. drop prints nothing; todo prints one
-# line with an empty name.
+# line with the Arch name in the name column, so readers can say which package
+# is missing (bash's read merges empty tab-separated columns).
 omadora_pkg_resolve() {
   local pkg row source names note name
 
@@ -42,7 +43,7 @@ omadora_pkg_resolve() {
     IFS=$'\x1f' read -r source names note <<<"$row"
     case $source in
       drop) ;;
-      todo) printf 'todo\t\t%s (%s)\n' "$pkg" "$note" ;;
+      todo) printf 'todo\t%s\t%s\n' "$pkg" "$note" ;;
       *)
         for name in $names; do
           printf '%s\t%s\t%s\n' "$source" "$name" "$note"
@@ -109,7 +110,7 @@ omadora_pkg_add() {
   while IFS=$'\t' read -r source name note; do
     [[ -n $source ]] || continue
     if [[ $source == "todo" ]]; then
-      todo+=("$note")
+      todo+=("$name${note:+ ($note)}")
       continue
     fi
     omadora_pkg_installed "$source" "$name" && continue
