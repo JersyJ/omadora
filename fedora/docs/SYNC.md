@@ -132,7 +132,7 @@ When the synced commit contains the fix (`git merge-base --is-ancestor <sha> HEA
 
 | Event | Action |
 | --- | --- |
-| nett00n builds a new Hyprland | `omarchy-hyprland-titlebars` needs the exact Hyprland build, so dnf keeps the old Hyprland. Build the plugin again: `copr-cli build-package jersyj/omadora --name omarchy-hyprland-titlebars`. Until then, laptops keep the previous Hyprland |
+| nett00n builds a new Hyprland | `omarchy-hyprland-titlebars` needs the exact Hyprland build, so dnf keeps the old Hyprland until the plugin is rebuilt. The `fedora-titlebars` workflow does this each day on main: when the newest hyprland that `versionlock.toml` allows is not the build the plugin requires, it rebuilds the plugin in COPR and waits for the result. It does not submit again for the same Hyprland build. If it fails, look at the COPR build that it links, correct the recipe, and build by hand: `copr-cli build-package jersyj/omadora --name omarchy-hyprland-titlebars`. To build sooner, start the workflow from the Actions tab. `resolve.sh` names this case when it is the only failure |
 | nett00n's Hyprland adds Xwayland | Run `dnf repoquery --requires hyprland` from time to time. If it lists `xorg-x11-server-Xwayland`, remove that line from `fedora/rpm/omarchy/omarchy.spec` |
 | Arch's `extra/uwsm` has a new version | In `fedora/rpm/uwsm`, change `Version`, `Release` and `sources.sha256`. Run `copr-cli build-package jersyj/omadora --name uwsm` |
 | An app releases a fix | Change its recipe in `fedora/rpm/` and build that package. The omarchy-pkgs pin moves with the next sync |
