@@ -1,0 +1,18 @@
+Fedora fork: a detached model setup (the agents panel, no terminal) installs a
+missing podman or crun through the package map and dnf instead of pacman. Root
+under pkexec runs the packaged omarchy-pkg-add, which uses dnf; upstream's 126
+handling and its omarchy-pkg-missing recheck stay as they are.
+
+--- a/bin/omarchy-models	2026-11-28 20:23:33.107044614 +0100
++++ b/bin/omarchy-models	2026-11-28 20:23:33.118485349 +0100
+@@ -38,7 +38,9 @@
+     # line; pkexec's 126 is the password dialog dismissed, passed on as is.
+     if omarchy-pkg-missing "${packages[@]}"; then
+       echo "Installing ${packages[*]}"
+-      pkexec /usr/bin/pacman -S --noconfirm --needed -- "${packages[@]}"
++      # Fedora fork: root under pkexec runs the packaged omarchy-pkg-add, which
++      # installs the Fedora packages behind these names with dnf.
++      pkexec /usr/bin/omarchy-pkg-add "${packages[@]}"
+       status=$?
+       if (( status == 126 )); then
+         echo "Error: Authentication was cancelled"
