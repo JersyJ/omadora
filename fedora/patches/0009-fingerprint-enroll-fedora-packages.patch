@@ -1,0 +1,25 @@
+Fedora fork: the fingerprint panel installs its packages through the package
+map instead of pacman, and asks rpm who owns libfprint (the TOD guard) instead
+of pacman. Root under pkexec runs the packaged omarchy-pkg-add, which uses dnf.
+
+--- a/bin/omarchy-setup-security-fingerprint-enroll	2026-11-28 20:23:12.677809433 +0100
++++ b/bin/omarchy-setup-security-fingerprint-enroll	2026-11-28 20:23:12.702396681 +0100
+@@ -199,12 +199,16 @@
+   omarchy-hw-fingerprint >&2 || fail no-reader
+   # libfprint-git conflicts with stock libfprint, which --ask 4 replaces in one
+   # transaction. A reader on a vendor's TOD fork keeps that fork instead.
+-  libfprint_owner=$(pacman -Qqo /usr/lib/libfprint-2.so.2 2>/dev/null || true)
++  # Fedora fork: rpm answers for the library in Fedora's /usr/lib64, and
++  # reports an unowned file on stdout, so a failed query counts as no owner.
++  libfprint_owner=$(rpm -qf --queryformat '%{NAME}\n' /usr/lib64/libfprint-2.so.2 2>/dev/null) || libfprint_owner=
+   if [[ -n $libfprint_owner && $libfprint_owner != "libfprint" && $libfprint_owner != "libfprint-git" ]]; then
+     packages=(fprintd usbutils)
+   fi
+   if omarchy-pkg-missing "${packages[@]}" >&2; then
+-    pacman -S --needed --noconfirm --ask 4 -- "${packages[@]}" </dev/null >&2 || fail packages
++    # Fedora fork: the package map installs Fedora's libfprint for
++    # libfprint-git, and fprintd with fprintd-pam, which carries pam_fprintd.so.
++    omarchy-pkg-add "${packages[@]}" </dev/null >&2 || fail packages
+   fi
+ 
+   emit "step sensor"
