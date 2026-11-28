@@ -54,6 +54,13 @@ Requires:       gum
 Requires:       jq
 Requires:       git
 Requires:       perl-interpreter
+# omarchy-network-speedtest runs its client (/usr/lib/omarchy/speedtest)
+Requires:       omarchy-speedtest
+# The theme intro videos and background stills ship on their own (upstream's
+# tree has no themes/*/backgrounds any more). The minimum versions carry the
+# intros and stills the omarchy migrations stage.
+Requires:       omarchy-themes-intros >= 2026.11.18
+Requires:       omarchy-themes-backgrounds >= 2026.11.25
 # Fedora splits Perl's core modules out of perl-interpreter; Arch's perl has
 # them all. Clipboard history, omarchy-menu-select and omarchy-menu-input build
 # JSON with these, and omarchy-games-retro-install uses the open pragma.
@@ -82,14 +89,15 @@ Requires:       dnf5
 Requires:       xdg-user-dirs
 # System font the UI assumes
 Requires:       ttf-jetbrains-mono-nerd-basic
-# Snapshots (Limine and its hooks on Arch; Fedora boots with GRUB)
+# Snapshots (omarchy-boot on Arch: Limine, its hooks and snapper; Fedora boots
+# with GRUB)
 Requires:       snapper
 
 %description
 The Omarchy runtime: every omarchy command, the install, hardware and
-migration scripts, the themes, the Quickshell desktop shell, and Omadora's
-Fedora package map, installed under /usr/share/omarchy with the commands in
-/usr/bin.
+migration scripts, the themes and icon sets, the Quickshell desktop shell,
+and Omadora's Fedora package map, installed under /usr/share/omarchy with the
+commands in /usr/bin.
 
 %prep
 %setup -q -n omarchy-%{omarchy_version}
@@ -114,7 +122,19 @@ for command in bin/*; do
 done
 
 cp -a install themes migrations shell "$share/"
+# The background stills, intro videos and loops ship from
+# omarchy-themes-backgrounds, omarchy-themes-intros and omarchy-themes-loops
+# into these same directories, so no file belongs to two packages.
+rm -rf "$share"/themes/*/backgrounds
+# Icon sets for the app launcher and dock, picked apart from the theme.
+cp -a icons "$share/"
 install -m 0644 version "$share/version"
+
+# Not shipped: upstream's polkit actions (default/polkit), which let the active
+# session run omarchy-pkg-add-curated as root without a password. That root
+# half runs pacman. Without the policy the command finds no curated app, and
+# from a terminal installs through omarchy-pkg-add and its sudo, which works on
+# Fedora.
 
 # Omadora's runtime data: the Arch-to-Fedora package map the omarchy-pkg-*
 # helpers read, and which commits this build came from.
@@ -136,6 +156,7 @@ done
 %dir %{_datadir}/omarchy/bin
 %{_datadir}/omarchy/install
 %{_datadir}/omarchy/themes
+%{_datadir}/omarchy/icons
 %{_datadir}/omarchy/migrations
 %{_datadir}/omarchy/shell
 %{_datadir}/omarchy/version
