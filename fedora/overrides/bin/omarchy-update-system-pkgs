@@ -20,3 +20,12 @@ echo -e "\e[32m\n$(omarchy-i18n update.systemPackages)\e[0m"
 # only be used by a later transaction, and the rest of the upgrade may need it.
 sudo "${scope[@]}" dnf upgrade --refresh -y omadora-repos
 sudo "${scope[@]}" dnf upgrade -y
+
+# Fedora's qemu-user-static subpackages each restart systemd-binfmt from their
+# scriptlets, so one transaction that installs or upgrades them all trips the
+# unit's start limit and leaves it failed until the next boot. Its formats were
+# registered by the starts that succeeded; clear the failure and start it once.
+if systemctl --quiet is-failed systemd-binfmt.service; then
+  sudo systemctl reset-failed systemd-binfmt.service
+  sudo systemctl start systemd-binfmt.service
+fi
