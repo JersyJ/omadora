@@ -1,4 +1,8 @@
 # Mirrors omacom/omarchy-pkgs pkgbuilds/fantasi (0.3.0-1).
+#
+# One Fedora patch: a first-run test reads the fake engine's log as soon as
+# the file exists, which on COPR's busy builders is before the line it checks
+# is written. It belongs upstream; drop it once omacom/fantasi takes it.
 
 %global debug_package %{nil}
 
@@ -9,6 +13,7 @@ Summary:        Make and change images with Omarchy local image models
 License:        MIT
 URL:            https://github.com/omacom/fantasi
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Patch0:         fantasi-first-run-test-race.patch
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
 BuildRequires:  make
@@ -39,7 +44,7 @@ Fantasi makes images, video clips and songs on your own machine with the local
 AI models of Omarchy. It also sets up, starts, stops and removes these models.
 
 %prep
-%autosetup
+%autosetup -p1
 
 %build
 ./bin/build
@@ -62,3 +67,4 @@ DESTDIR=%{buildroot} cmake --install build --prefix %{_prefix}
 %changelog
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.3.0-1
 - Package Fantasi for Omadora, mirroring the omarchy-pkgs PKGBUILD.
+- Wait for the download line in the first-run test, which raced on COPR.
