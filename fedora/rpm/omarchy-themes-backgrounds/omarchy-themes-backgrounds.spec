@@ -1,0 +1,44 @@
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-themes-backgrounds (2026.11.25-1).
+
+Name:           omarchy-themes-backgrounds
+Version:        2026.11.25
+Release:        1%{?dist}
+Summary:        Background stills for the Omarchy themes
+License:        MIT
+URL:            https://github.com/omacom/omarchy-themes-backgrounds
+Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+BuildArch:      noarch
+
+%description
+The background stills for the built-in Omarchy themes. Each <theme>/<name> is
+installed to /usr/share/omarchy/themes/<theme>/backgrounds/<name>, where the
+omarchy theme commands pick them up. Upstream's omarchy tree no longer carries
+themes/*/backgrounds.
+
+%prep
+%autosetup
+
+%build
+
+%install
+# dirname, not the PKGBUILD's ${still%%/*}: rpm would halve the %%.
+for still in */*; do
+  theme=$(dirname "$still")
+  install -D -m 0644 "$still" "%{buildroot}%{_datadir}/omarchy/themes/$theme/backgrounds/${still#*/}"
+done
+
+%files
+%license LICENSE
+%doc README.md
+# Like the PKGBUILD this does not depend on omarchy, so it co-owns the theme
+# directories it fills. The intros/ and loops/ subdirectories inside
+# backgrounds/ belong to omarchy-themes-intros and omarchy-themes-loops.
+%dir %{_datadir}/omarchy
+%dir %{_datadir}/omarchy/themes
+%dir %{_datadir}/omarchy/themes/*
+%dir %{_datadir}/omarchy/themes/*/backgrounds
+%{_datadir}/omarchy/themes/*/backgrounds/*
+
+%changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.11.25-1
+- Package for Omadora, mirroring omacom/omarchy-pkgs 78b5ca75.
