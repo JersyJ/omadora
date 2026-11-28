@@ -3,10 +3,13 @@
 # for files upstream does not have. fedora/build/assemble fails when upstream's
 # file changes, so its change gets ported before the override ships again.
 # Update a pin with: fedora/bin/pin-override <path>
+bin/omarchy-boot-rebuild	8b71c80e68c88f63e70612027edacb6ca4774f49
 bin/omarchy-channel-current	cc35e13c2ef533ec143cf7f8912f4f8d1e64e371
 bin/omarchy-debug	8fbc3cf335aceeb25d2d46dc503edb493048b9de
 bin/omarchy-install-service-sunshine	c215584b1045c4c64f135686d498ba6ae65b82f7
+bin/omarchy-locale-generate	a3d3c28b6d6fedbfaf9c8b112742f617d7d1aeed
 bin/omarchy-pkg-add	2e8451585e4f8a255b00bb3c1822524be4dd139c
+bin/omarchy-pkg-add-curated	a29700f962d8dc98767b84a97ac7b54d81a0e313
 bin/omarchy-pkg-aur-accessible	fae95172a9e2464854e7cadcc49175078b841167
 bin/omarchy-pkg-aur-add	c1738dc38c4e4cf74a33e76a4debd0c62aaac80a
 bin/omarchy-pkg-aur-install	dc393b8dc304555d97766196f7b2eb7b6e661953

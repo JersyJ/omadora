@@ -1,0 +1,77 @@
+#!/bin/bash
+
+# omarchy:summary=Generate the system locale for an Omarchy language or region
+# omarchy:args=<code>
+# omarchy:hidden=true
+
+# Fedora fork: Fedora has no locale.gen, no locale sources (glibc-locale-source)
+# and, with per-language langpacks, no locale archive. A locale exists once its
+# language's glibc-langpack-<lang> is installed, so this installs that package
+# instead of running localedef. The argument, the registry lookup and the root
+# boundary are upstream's, so etc/sudoers.d/omarchy-locale-generate still
+# matches.
+
+set -euo pipefail
+
+# Runs as root through the passwordless rule in etc/sudoers.d/omarchy-locale-generate,
+# which names each registry code as the whole argument. Under sudo's
+# secure_path a dev link prepends a user-writable checkout bin/ to PATH, and
+# every helper this calls by bare name (jq, locale, dnf) is a system
+# tool, so pin PATH to trusted system directories while holding root. sudo
+# keeps the caller's directory; nothing here should read from it.
+if (( EUID == 0 )); then
+  export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
+  cd /
+fi
+
+# Root reads only the packaged registries (languages, and the regions that
+# Setup > Region > Formats adds); the overrides are for unprivileged tests
+# (same convention as omarchy-language).
+registry=/usr/share/omarchy/default/i18n/locales.json
+regions=/usr/share/omarchy/default/i18n/regions.json
+if (( EUID != 0 )); then
+  registry=${OMARCHY_LOCALE_REGISTRY:-$registry}
+  regions=${OMARCHY_REGION_REGISTRY:-$regions}
+fi
+
+code=${1:-}
+if (( $# != 1 )) || [[ ! $code =~ ^[a-z]{2,3}(-[A-Za-z]{2})?$ ]]; then
+  echo "Usage: omarchy-locale-generate <code>" >&2
+  exit 1
+fi
+
+# The code only selects a locale from the registries; nothing the caller
+# passes reaches dnf itself. An installed package older than the region
+# registry, under a dev checkout's helper, has only languages.
+[[ -e $regions ]] || regions=/dev/null
+locale=$(jq -nr --arg code "$code" --slurpfile languages "$registry" --slurpfile regions "$regions" \
+  '($languages[0] + ($regions[0] // {}))[$code].locale // empty')
+if [[ ! $locale =~ ^[a-z]{2,3}_[A-Z]{2}\.UTF-8$ ]]; then
+  echo "Unknown language or region code: $code" >&2
+  exit 1
+fi
+
+# Fedora: ask glibc whether it can load the locale. `locale -a` and
+# `localedef --list-archive` cannot answer: without an archive the langpacks
+# install directories, some without the codeset (fil_PH), which glibc still
+# finds for fil_PH.UTF-8. A locale glibc cannot load falls back to C.
+locale_loads() {
+  [[ $(LC_ALL=$locale locale charmap 2>/dev/null) == "UTF-8" ]]
+}
+
+# Fedora: the langpack is named after the locale's language, not the registry
+# code (no is nb_NO, so glibc-langpack-nb). Every registry locale has one.
+lang=${locale%%_*}
+if [[ ! $lang =~ ^[a-z]{2,3}$ ]]; then
+  echo "Unknown language or region code: $code" >&2
+  exit 1
+fi
+
+if ! locale_loads && (( EUID == 0 )); then
+  dnf install -y -q "glibc-langpack-$lang" >/dev/null || true
+fi
+
+if ! locale_loads; then
+  echo "Could not generate $locale" >&2
+  exit 1
+fi
