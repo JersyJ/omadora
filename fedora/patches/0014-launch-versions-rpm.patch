@@ -1,0 +1,40 @@
+Fedora fork: there is no pacman, so ask rpm which package owns each launcher
+entry. One rpm -qf call for all entries keeps the app grid's scan at about the
+cost of upstream's single pacman -Qo. rpm's output does not name the file it
+answers for, so pair it with the entries by position, and fall back to one call
+per entry when a multiply owned or vanished file breaks the 1:1 count. RPM's
+VERSION has no epoch or release, which is the form upstream strips pacman's to.
+
+--- a/bin/omarchy-launch-versions	2026-11-28 20:23:24.366944080 +0100
++++ b/bin/omarchy-launch-versions	2026-11-28 20:24:21.857105891 +0100
+@@ -30,12 +30,24 @@
+ 
+ (( ${#files[@]} )) || exit 0
+ 
+-LC_ALL=C pacman -Qo "${files[@]}" 2>/dev/null | while IFS= read -r line; do
+-  [[ $line =~ ^(.*)\ is\ owned\ by\ [^\ ]+\ ([^\ ]+)$ ]] || continue
+-  file="${BASH_REMATCH[1]}"
+-  version="${BASH_REMATCH[2]#*:}"
+-  version="${version%-*}"
+-  id="${file_ids[$file]}"
++# rpm prints a line per argument on stdout, the version or "file ... is not
++# owned by any package", so the output pairs with the files by position. A file
++# owned by two packages prints two lines and one rpm cannot read prints none;
++# then ask about each file on its own rather than misattribute versions.
++mapfile -t versions < <(LC_ALL=C rpm -qf --queryformat '%{VERSION}\n' -- "${files[@]}" 2>/dev/null)
++if (( ${#versions[@]} != ${#files[@]} )); then
++  versions=()
++  for file in "${files[@]}"; do
++    version="$(LC_ALL=C rpm -qf --queryformat '%{VERSION}\n' -- "$file" 2>/dev/null)"
++    versions+=("${version%%$'\n'*}")
++  done
++fi
++
++# A version never contains a space, the "not owned" message always does.
++for i in "${!files[@]}"; do
++  version="${versions[i]}"
++  [[ -n $version && $version != *" "* ]] || continue
++  id="${file_ids[${files[i]}]}"
+   [[ -n ${seen_ids[$id]-} ]] && continue
+   seen_ids[$id]=1
+   printf '%s\t%s\n' "$id" "$version"
