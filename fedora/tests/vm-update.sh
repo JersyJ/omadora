@@ -29,11 +29,11 @@ session='export XDG_RUNTIME_DIR=/run/user/$(id -u) DBUS_SESSION_BUS_ADDRESS=unix
 # omarchy update revokes sudo's cached password and asks for it once on its own
 # terminal: give it one (script) and type the password into it.
 update="$session; (sleep 5; printf '%s\\n' '$password') | timeout 3000 script -qefc 'OMARCHY_UPDATE_UNATTENDED=1 omarchy update -y' ~/update.log >/dev/null; echo \"UPDATE exit=\$?\"; sed 's/\\x1b\\[[0-9;?]*[a-zA-Z]//g' ~/update.log | tr -d '\\r' | grep -E 'Running migration|Reboot\\?|Something went wrong|Error|error:' | tail -20"
-after="echo \"BEFORE \$(cat ~/before-version)\"; echo \"AFTER \$(rpm -q --qf '%{VERSION}-%{RELEASE}' omarchy)\"; echo \"FAILED_UNITS \$(systemctl --failed --no-legend | wc -l)\"; echo \"AVC \$(printf '%s\\n' '$password' | sudo -S -p '' ausearch -m avc -ts boot 2>/dev/null | grep -c type=AVC)\"; echo \"USER_AVC \$(printf '%s\\n' '$password' | sudo -S -p '' ausearch -m user_avc -ts boot 2>/dev/null | grep -c denied)\""
+after="echo \"BEFORE \$(cat ~/before-version)\"; echo \"AFTER \$(rpm -q --qf '%{VERSION}-%{RELEASE}' omarchy)\"; echo \"FAILED_UNITS \$(systemctl --failed --no-legend | wc -l)\"; systemctl --failed --no-legend --plain | sed \"s/^/FAILED_UNIT /\"; for u in \$(systemctl --failed --no-legend --plain | cut -d\" \" -f1); do journalctl -b -u \"\$u\" -o cat -n 8 --no-pager | sed \"s/^/ERR \$u: /\"; done; echo \"AVC \$(printf '%s\\n' '$password' | sudo -S -p '' ausearch -m avc -ts boot 2>/dev/null | grep -c type=AVC)\"; echo \"USER_AVC \$(printf '%s\\n' '$password' | sudo -S -p '' ausearch -m user_avc -ts boot 2>/dev/null | grep -c denied)\""
 
 OMADORA_VM_COMMAND_TIMEOUT=3600 "$FEDORA_DIR/tests/vm-console.py" --sddm-login \
   "rpm -q --qf '%{VERSION}-%{RELEASE}' omarchy >~/before-version; cat ~/before-version" \
-  "$update" "$after" | tee "$work/update.log" | grep -aoE '(UPDATE|BEFORE|AFTER|FAILED_UNITS|AVC|USER_AVC) .*|Running migration.*|Linux kernel.*|Something went wrong.*' || true
+  "$update" "$after" | tee "$work/update.log" | grep -aoE '(UPDATE|BEFORE|AFTER|FAILED_UNITS|FAILED_UNIT|ERR|AVC|USER_AVC) .*|Running migration.*|Linux kernel.*|Something went wrong.*' || true
 
 # Terminal replies can precede a marker on its line, so markers match anywhere.
 grep -aq 'UPDATE exit=0' "$work/update.log" || die "omarchy update failed; see $work/update.log"
