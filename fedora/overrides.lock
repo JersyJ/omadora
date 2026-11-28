@@ -3,6 +3,7 @@
 # for files upstream does not have. fedora/build/assemble fails when upstream's
 # file changes, so its change gets ported before the override ships again.
 # Update a pin with: fedora/bin/pin-override <path>
+bin/omarchy-boot-cmdline	d835c6e545e0f65306c3df7a566f95d89b753191
 bin/omarchy-boot-rebuild	8b71c80e68c88f63e70612027edacb6ca4774f49
 bin/omarchy-channel-current	cc35e13c2ef533ec143cf7f8912f4f8d1e64e371
 bin/omarchy-debug	8fbc3cf335aceeb25d2d46dc503edb493048b9de
@@ -45,7 +46,6 @@ install/config/pacman-keyring.sh	bae287e0974fb72d6b3102aa2d444455dfb4824d
 install/config/snapper.sh	0c2aed814b639ae80fbd29697cc69a6ad0df0be8
 install/config/theme-system.sh	5eeca3ab3e998281c3621d9c20bbd651cab85998
 install/hardware/all.sh	35bbc4cd3897f461b6aad5c1235c76646a5ea98a
-install/hardware/intel/fred.sh	0f9fb10beb4822a2d609866555482a65ad94942a
 install/login/sddm.sh	250ce80e1f7e105e02f86e4a0f30a10b6e68bf18
 install/post-install/pacman.sh	44bea6aa3d4596288d0c41d57c30abf549dd55a3
 install/user/default-keyring.sh	63f70798c0a426a6dfe2ab871846850d8b76aa38

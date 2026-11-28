@@ -11,7 +11,7 @@ acer-aspire-16-ai-audio		drop	hardware not supported by this fork (HP ZBook 8 G2
 aether	aether	ours	Spec: whelanh/omarchy-fedora (MIT)
 alacritty	alacritty	fedora	
 alsa-utils	alsa-utils	fedora	
-amp-cli	amp	mise:amp[minimum_release_age=0s]	registry amp (npm:@ampcode/cli); without the option mise's default 24h cooldown finds no version, as upstream's declaration also set
+amp-cli	amp	mise:amp	registry amp (npm:@ampcode/cli); releases daily, so it needs mise's 24h cooldown off, which omadora_pkg_add sets (MISE_MINIMUM_RELEASE_AGE=0), as upstream's wrappers do
 amp-desktop-bin		todo	Amp ships only a .deb; would need a recipe in our COPR
 anduril-bluechip-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 antigravity		todo	Google publishes an RPM repository (us-central1-yum.pkg.dev/projects/antigravity-auto-updater-dev/antigravity-rpm); needs an on-demand repo file and key
@@ -66,7 +66,7 @@ cups-pk-helper	cups-pk-helper	fedora
 cursor-bin	cursor	repo:cursor	
 cursor-cli	cursor-agent	mise:cursor-agent	Cursor's RPM repository has only the editor (cursor, cursor-nightly); registry id http:cursor-agent, the id 1795441383 checks
 ddcutil	ddcutil	fedora	
-deepseek-dsh	dsh	mise:npm:@deepseek-ai/dsh[minimum_release_age=0s]	npm package; only prereleases, which mise's default 24h cooldown hides; the option is upstream's declaration's
+deepseek-dsh	dsh	mise:npm:@deepseek-ai/dsh	npm package with only prereleases, which mise's default 24h cooldown hides; omadora_pkg_add turns the cooldown off (MISE_MINIMUM_RELEASE_AGE=0), as upstream's wrappers do
 dell-xps-touchpad-haptics		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 dell-xps13-sidecar-amps		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 devin-cli	devin	mise:http:devin[platforms_linux_x64_url=https://static.devin.ai/cli/{{version}}/devin-{{version}}-x86_64-unknown-linux.tar.gz,bin_path=bin,version_list_url=https://static.devin.ai/cli/current/manifest.json,version_json_path=.version]	not in mise's registry: http:devin with the download options upstream's mise declaration used
@@ -126,7 +126,7 @@ gnome-calculator	gnome-calculator	fedora
 gnome-disk-utility	gnome-disk-utility	fedora	
 gnome-keyring	gnome-keyring gnome-keyring-pam	fedora	Fedora splits pam_gnome_keyring.so out; SDDM unlocks the login keyring and passwd updates its password with it
 gnome-themes-extra		drop	retired in Fedora; GTK3 ships Adwaita-dark built in (verify in Phase 2)
-google-chrome	google-chrome-stable	repo:google-chrome	
+google-chrome	google-chrome-stable	repo:google-chrome	Google's repository, a base one since Chrome is upstream's default browser (fedora/repos/google-chrome.repo)
 gpu-screen-recorder	gpu-screen-recorder	copr:arabianq/gpu-screen-recorder	
 grim	grim	fedora	
 grok-bot	grok-bot	repo:grok-bot	xAI's own signed repository (served by Cursor)
