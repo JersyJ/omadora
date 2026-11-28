@@ -1,0 +1,56 @@
+Fedora fork: Fedora's Firefox is in /usr/lib64/firefox, so the policies
+upstream writes to /usr/lib/firefox/distribution are never read. sneexy's Zen
+is in /opt/zen and its RPM owns /opt/zen/distribution/policies.json, so a write
+there fails `rpm -V` and is reverted on each Zen update. Zen, like Firefox on
+Linux, reads /etc/<app>/policies/policies.json first (strace shows Zen probing
+/etc/zen/policies/policies.json); Omarchy's file there replaces the RPM's,
+which only sets DisableAppUpdate, a policy Omarchy's file sets too. /etc/zen
+joins the hardened parents, and the Firefox setup now hardens them.
+
+--- a/install/helpers/browser-policy.sh	2026-11-28 20:35:28.502120507 +0100
++++ b/install/helpers/browser-policy.sh	2026-11-28 20:35:28.559044474 +0100
+@@ -22,11 +22,14 @@
+   /etc/opt/edge/policies
+   /etc/brave
+   /etc/brave/policies
++  /etc/zen
+ )
+ 
++# Fedora's Firefox lives in /usr/lib64. Zen's RPM owns its distribution
++# policies.json, so Zen gets the system policy file it reads first.
+ BROWSER_POLICY_FIREFOX_DIRS=(
+-  /usr/lib/firefox/distribution
+-  /opt/zen-browser/distribution
++  /usr/lib64/firefox/distribution
++  /etc/zen/policies
+ )
+ 
+ BROWSER_POLICY_DEFAULT_COLOR="#1c2027"
+@@ -207,6 +210,7 @@
+   local distribution_dir=$1
+   local policies=${2:-$OMARCHY_PATH/default/firefox/policies.json}
+ 
++  browser_policy_setup_parents_for "$distribution_dir"
+   browser_policy_setup_parent "$distribution_dir"
+   browser_policy_purge_dir "$distribution_dir"
+   browser_policy_install_firefox_policies "$distribution_dir" "$policies"
+--- a/bin/omarchy-install-browser	2026-11-28 20:35:28.508120595 +0100
++++ b/bin/omarchy-install-browser	2026-11-28 20:35:28.559122597 +0100
+@@ -101,7 +101,7 @@
+   echo "Installing Firefox..."
+   omarchy-pkg-add firefox || exit 1
+ 
+-  browser_policy_setup_firefox_distribution /usr/lib/firefox/distribution
++  browser_policy_setup_firefox_distribution /usr/lib64/firefox/distribution
+   setup_firefox_wayland
+   omarchy-lifecycle-dispatch post-install firefox
+   announce_browser_installed "Firefox"
+@@ -110,7 +110,7 @@
+   echo "Installing Zen..."
+   omarchy-pkg-aur-add zen-browser-bin || exit 1
+ 
+-  browser_policy_setup_firefox_distribution /opt/zen-browser/distribution
++  browser_policy_setup_firefox_distribution /etc/zen/policies
+   setup_firefox_wayland
+   omarchy-lifecycle-dispatch post-install zen
+   announce_browser_installed "Zen"
