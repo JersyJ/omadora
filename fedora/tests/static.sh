@@ -167,15 +167,19 @@ perl_modules_are_required() {
 # omarchy-system reboot). The Fedora layer must not call one that is gone: a
 # name that was once a file in bin/ and is not anymore. Package and unit names
 # that merely look like commands never were, so they do not count, nor do path
-# components (assets/omarchy-plugin/...).
+# components (assets/omarchy-plugin/...). A package can reuse a removed
+# command's name (omarchy-screensaver became an app), so its own recipe does
+# not count as a use.
 removed_commands_unused() {
-  local name gone=0
+  local name users gone=0
 
   while read -r name; do
     [[ -e bin/$name || -e fedora/overrides/bin/$name ]] && continue
     if [[ -n $(git log -1 --format=%h -- "bin/$name" 2>/dev/null) ]]; then
+      users=$(grep -rln --exclude-dir="$name" -- "$name\b" fedora/overrides fedora/patches fedora/lib/runtime fedora/bin/kickstart fedora/rpm)
+      [[ -n $users ]] || continue
       echo "  $name was removed upstream but is still used in:"
-      grep -rln -- "$name\b" fedora/overrides fedora/patches fedora/lib/runtime fedora/bin/kickstart fedora/rpm | sed 's/^/    /'
+      sed 's/^/    /' <<<"$users"
       gone=1
     fi
   done < <(grep -rhoE '(^|[^/[:alnum:]_.-])omarchy-[a-z0-9]+(-[a-z0-9]+)*' fedora/overrides fedora/patches fedora/lib/runtime fedora/bin/kickstart fedora/rpm |
