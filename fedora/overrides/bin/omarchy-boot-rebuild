@@ -1,0 +1,93 @@
+#!/bin/bash
+
+# omarchy:summary=Rebuild the boot images after an initramfs, kernel or command line change
+# omarchy:args=[KVER...] | --pacman-install | --pacman-remove
+# omarchy:hidden=true
+# omarchy:requires-sudo=true
+
+# Fedora fork: Omadora boots GRUB2 with a dracut initramfs (DECISIONS.md), so
+# none of upstream's Limine or systemd-boot paths apply: omarchy-boot-backend
+# prints "none" here, and upstream's version would rebuild nothing and still
+# succeed. Callers such as omarchy-device-keyboard-toprow change
+# /etc/modprobe.d, which Fedora's hostonly dracut image embeds, so this
+# rebuilds the initramfs of each installed kernel GRUB boots
+# (/boot/vmlinuz-KVER next to /boot/initramfs-KVER.img), or only of the
+# kernel versions given. A failure exits non-zero.
+#
+# The kernel command line is not in the image on GRUB: it lives in the BLS
+# entries (grubby), so a rebuild does not apply a command line change.
+# omarchy-boot-sync-initcpio is not run either: it records the mkinitcpio
+# inputs, which Fedora does not have.
+#
+# --pacman-install / --pacman-remove are upstream's pacman hook entry points;
+# those hooks are excluded here, and kernel-install builds the image when dnf
+# installs a kernel. --initramfs (the installer's pre-built image for
+# systemd-boot) has no counterpart.
+
+set -euo pipefail
+
+MODULES=${OMARCHY_BOOT_MODULES:-/usr/lib/modules}
+BOOT=${OMARCHY_BOOT_DIR:-/boot}
+
+# Kernel versions with modules and a kernel image GRUB boots; the rescue image
+# has no modules directory, so it keeps its generic initramfs.
+installed_kernels() {
+  local dir kver
+  for dir in "$MODULES"/*/; do
+    kver=$(basename "$dir")
+    [[ -f $BOOT/vmlinuz-$kver ]] && echo "$kver"
+  done
+  return 0
+}
+
+rebuild_dracut() {
+  local -a kernels=("$@") installed=()
+  local kver failed=0
+  mapfile -t installed < <(installed_kernels)
+  if ((${#kernels[@]} == 0)); then
+    kernels=("${installed[@]}")
+    if ((${#kernels[@]} == 0)); then
+      echo "No installed kernel in $BOOT; no boot image to rebuild"
+      return 0
+    fi
+  fi
+  for kver in "${kernels[@]}"; do
+    if [[ " ${installed[*]} " != *" $kver "* ]]; then
+      echo "Kernel $kver isn't installed: it needs $MODULES/$kver and $BOOT/vmlinuz-$kver" >&2
+      failed=1
+      continue
+    fi
+    echo "Rebuilding the initramfs for kernel $kver"
+    if ! dracut --force --kver "$kver" "$BOOT/initramfs-$kver.img"; then
+      echo "dracut failed for kernel $kver" >&2
+      failed=1
+    fi
+  done
+  return "$failed"
+}
+
+case ${1:-} in
+--pacman-install | --pacman-remove)
+  # Fedora fork: only the excluded ALPM hooks pass these.
+  echo "omarchy-boot-rebuild $1 is for pacman hooks; dnf and kernel-install build Fedora's boot images"
+  ;;
+*)
+  kernels=()
+  while (($#)); do
+    case $1 in
+    --initramfs)
+      # Fedora fork: a pre-built image is upstream's systemd-boot installer path.
+      echo "--initramfs is not supported on Fedora; dracut builds every image" >&2
+      exit 2
+      ;;
+    -*)
+      echo "Usage: omarchy-boot-rebuild [KVER...] | --pacman-install | --pacman-remove" >&2
+      exit 2
+      ;;
+    *) kernels+=("$1") ;;
+    esac
+    shift
+  done
+  rebuild_dracut "${kernels[@]}"
+  ;;
+esac
