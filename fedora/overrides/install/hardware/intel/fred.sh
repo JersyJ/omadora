@@ -1,7 +1,10 @@
 # Enable Flexible Return and Event Delivery on Intel Panther Lake.
 # Fedora fork: Fedora boots with GRUB and BLS entries instead of Limine, so the
 # argument goes to every installed kernel's entry through grubby and into the
-# files kernel-install and grub2-mkconfig read for future kernels.
+# files kernel-install and grub2-mkconfig read for future kernels. Upstream
+# writes it through omarchy-boot-cmdline, which knows only Limine and
+# systemd-boot drop-ins. Every step here is idempotent, and on GRUB the kernel
+# command line is in no boot image, so a rerun has nothing to rebuild.
 
 if omarchy-hw-intel-ptl; then
   sudo grubby --update-kernel=ALL --args=fred=on

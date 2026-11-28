@@ -20,14 +20,33 @@ if [[ $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
   fi
 fi
 
-# Fedora fork: ask dnf (as the user, with its own metadata cache) whether our
-# COPR has a newer omarchy, and print it as checkupdates would:
-# "omarchy <installed> -> <available>".
-if installed=$(rpm -q --queryformat '%{VERSION}-%{RELEASE}' omarchy 2>/dev/null); then
-  available=$(timeout 120 dnf -q repoquery --upgrades --latest-limit 1 --queryformat '%{version}-%{release}\n' omarchy 2>/dev/null | tail -1 || true)
-  if [[ -n $available ]]; then
-    updates+=("omarchy $installed -> $available")
-  fi
+# Fedora fork: ask dnf (as the user, with its own metadata cache) which of the
+# named packages, or of all packages without names, have a newer version in
+# the repositories, and print them as checkupdates would:
+# "<name> <installed> -> <available>". Of several installed versions (kept
+# kernels) the one rpm installed last is shown.
+pending_upgrades() {
+  timeout 120 dnf -q repoquery --upgrades --latest-limit 1 --queryformat '%{name} %{version}-%{release}\n' "$@" 2>/dev/null |
+    awk 'FILENAME == "-" { print $1, installed[$1], "->", $2; next } { installed[$2] = $3 }' \
+      <(rpm -qa --queryformat '%{INSTALLTIME} %{NAME} %{VERSION}-%{RELEASE}\n' | sort -n) - |
+    sort -u || true
+}
+
+# There is no omarchy-dev package on Fedora; a development install is the
+# checkout above.
+package=""
+if rpm -q omarchy >/dev/null 2>&1; then
+  package=omarchy
+fi
+
+# Until the first omarchy update, any package counts: a machine installed from
+# older media needs one even when Omarchy's own package is current.
+if ! omarchy-done check first-update; then
+  mapfile -t pending < <(pending_upgrades)
+  updates+=("${pending[@]}")
+elif [[ -n $package ]]; then
+  update=$(pending_upgrades "$package" | awk -v package="$package" '$1 == package { print; exit }' || true)
+  [[ -z $update ]] || updates+=("$update")
 fi
 
 if (( ${#updates[@]} > 0 )); then

@@ -13,18 +13,26 @@ echo "Stopping and disabling the OpenSSH server..."
 sudo systemctl disable --now sshd.service 2>/dev/null || true
 
 # Fedora fork: firewalld instead of ufw. Removes the rate-limited rule
-# omarchy-setup-security-sshd adds and the plain ssh service.
+# omarchy-setup-security-sshd adds and the plain ssh service. Each is removed
+# only when present, so its errors need no silencing: firewall-cmd would warn
+# about a missing one, and a real failure stops the script (set -e) before it
+# reports success.
 if systemctl is-active --quiet firewalld; then
   echo "Removing standard SSH firewall rules..."
-  sudo firewall-cmd --permanent --remove-rich-rule='rule service name="ssh" accept limit value="6/m"' >/dev/null 2>&1 || true
-  sudo firewall-cmd --permanent --remove-service=ssh >/dev/null 2>&1 || true
+  ssh_rule='rule service name="ssh" accept limit value="6/m"'
+  if sudo firewall-cmd --permanent --query-rich-rule="$ssh_rule" >/dev/null; then
+    sudo firewall-cmd --permanent --remove-rich-rule="$ssh_rule" >/dev/null
+  fi
+  if sudo firewall-cmd --permanent --query-service=ssh >/dev/null; then
+    sudo firewall-cmd --permanent --remove-service=ssh >/dev/null
+  fi
   sudo firewall-cmd --reload >/dev/null
   echo "Standard SSH firewall rules removed. Review custom firewall rules separately."
 fi
 
 if [[ -s $AUTHORIZED_KEYS ]]; then
   echo
-  if gum confirm "Also remove all authorized SSH keys ($AUTHORIZED_KEYS)?"; then
+  if gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n sshd.removeAuthorizedKeys "$AUTHORIZED_KEYS")"; then
     rm -f "$AUTHORIZED_KEYS"
     echo "Authorized keys removed."
   else

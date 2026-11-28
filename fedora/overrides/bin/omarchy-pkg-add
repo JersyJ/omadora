@@ -7,6 +7,39 @@
 
 # Fedora fork: the Arch names are translated through Omadora's package map
 # and installed with dnf, Flathub or mise ($OMARCHY_PATH/fedora/pkg.sh).
+#
+# omarchy-apply-hardware gives the hardware leaves a queue file, and they call
+# this with OMARCHY_PKG_DEFER=1 to append their Arch names to it. The queue
+# installs in one transaction: at the next immediate call, or at the final
+# call without names (install/helpers/flush-packages.sh). Queued names are
+# translated through the map when they install, not when they are queued.
+if [[ ${OMARCHY_PKG_DEFER:-} == "1" && -n ${OMARCHY_PKG_QUEUE_FILE:-} ]]; then
+  (( $# == 0 )) && exit 0
+  printf '%s\n' "$@" >>"$OMARCHY_PKG_QUEUE_FILE" || exit 1
+  exit 0
+fi
+
 source "${OMARCHY_PATH:-/usr/share/omarchy}/fedora/pkg.sh"
 
-omadora_pkg_add "$@"
+queue=${OMARCHY_PKG_QUEUE_FILE:-}
+
+if [[ -z $queue || ! -s $queue ]]; then
+  omadora_pkg_add "$@"
+elif (( $# > 0 )) && omadora_pkg_present "$@"; then
+  # Everything asked for is installed: keep the queue for the final flush, so
+  # dnf does not run in the middle of the hardware pass.
+  :
+else
+  mapfile -t queued <"$queue"
+  packages=()
+  declare -A seen=()
+  for pkg in "${queued[@]}" "$@"; do
+    [[ -n $pkg && -z ${seen[$pkg]+x} ]] || continue
+    seen[$pkg]=1
+    packages+=("$pkg")
+  done
+
+  # Empty the queue only after the install and its check pass: a failed
+  # transaction keeps it, and omarchy-apply-hardware fails with it.
+  omadora_pkg_add "${packages[@]}" && : >"$queue"
+fi

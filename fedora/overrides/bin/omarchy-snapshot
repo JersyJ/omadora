@@ -1,15 +1,17 @@
 #!/bin/bash
 
-# omarchy:summary=Create or restore system snapshots with snapper
-# omarchy:args=<create|restore>
+# omarchy:summary=Create, list or restore system snapshots
+# omarchy:args=<create|list|restore [NUMBER]>
+# omarchy:examples=omarchy snapshot create | omarchy snapshot list | omarchy snapshot restore 12
 # omarchy:requires-sudo=true
 
 set -e
 
 COMMAND="$1"
+USAGE="Usage: omarchy-snapshot <create|list|restore [NUMBER]>"
 
 if [[ -z $COMMAND ]]; then
-  echo "Usage: omarchy-snapshot <create|restore>" >&2
+  echo "$USAGE" >&2
   exit 1
 fi
 
@@ -23,6 +25,13 @@ fi
 # snapshot becomes a new subvolume under that name and the replaced root is
 # kept beside it as <name>.old-<time>. Snapper's own rollback needs the
 # default-subvolume layout Fedora does not use.
+#
+# Upstream's systemd-boot path (omarchy-boot-sync building a boot entry per
+# snapshot, a restore staged for the next boot and undone with --cancel or
+# "backup") has no counterpart: Omadora boots with GRUB2 (DECISIONS.md), so
+# omarchy-boot-backend prints "none" here, grub-btrfsd adds each snapshot to
+# the GRUB menu, and a restore is done at once.
+
 # Kernel versions in /boot, newest first (rescue images left out).
 boot_kernels() {
   local image
@@ -32,7 +41,7 @@ boot_kernels() {
 }
 
 restore() {
-  local root_name number snapshot device top stamp child kernel boot_kernel=""
+  local requested=$1 root_name booted number snapshot device top stamp child kernel boot_kernel=""
 
   root_name=$(awk '$2 == "/" && $3 == "btrfs" { n = split($4, o, ","); for (i = 1; i <= n; i++) if (o[i] ~ /^subvol=/) { sub(/^subvol=\/?/, "", o[i]); print o[i] } }' /etc/fstab)
   if [[ -z $root_name ]]; then
@@ -40,12 +49,15 @@ restore() {
     exit 1
   fi
 
-  # Booted into a snapshot from the GRUB menu (grub-btrfs): restore that one.
-  # Otherwise pick one.
-  number=$(grep -oP "rootflags=\S*subvol=/?\Q$root_name\E/\.snapshots/\K[0-9]+(?=/snapshot)" /proc/cmdline || true)
-  if [[ -n $number ]]; then
+  # The number given (omarchy-boot-notify passes the booted snapshot's), else
+  # the snapshot booted from the GRUB menu (grub-btrfs), else pick one.
+  booted=$(grep -oP "rootflags=\S*subvol=/?\Q$root_name\E/\.snapshots/\K[0-9]+(?=/snapshot)" /proc/cmdline || true)
+  number=${requested:-$booted}
+  if [[ -n $number && $number == "$booted" ]]; then
     echo "Running from snapshot $number."
     gum confirm "Make snapshot $number the system from now on?" || exit 0
+  elif [[ -n $number ]]; then
+    gum confirm "Restore the system to snapshot $number? Changes made since then are set aside (not deleted)." || exit 0
   else
     mapfile -t choices < <(sudo snapper --csvout -c root list --columns number,date,description |
       awk -F, 'NR > 1 && $1 != 0 { print $1 "  " $2 "  " $3 }' | tac)
@@ -119,6 +131,8 @@ restore() {
   fi
   if gum confirm "Reboot now?"; then
     omarchy-system reboot
+  else
+    echo "The restored system starts at the next reboot."
   fi
 }
 
@@ -134,21 +148,52 @@ create)
   # reads as a successful snapshot, so the next update looks recoverable when
   # nothing has ever been captured.
   if (( ${#CONFIGS[@]} == 0 )); then
-    echo -e "\e[33mNo Snapper configs found, so no snapshot was created.\e[0m" >&2
-    echo "Configure Snapper with: sudo bash -euo pipefail \"$OMARCHY_PATH/install/config/snapper.sh\"" >&2
+    echo -e "\e[33m$(omarchy-i18n snapshot.noConfigs)\e[0m" >&2
+    echo "$(omarchy-i18n snapshot.configure "sudo bash -euo pipefail \"$OMARCHY_PATH/install/config/snapper.sh\"")" >&2
     exit 1
   fi
 
-  echo -e "\e[32mCreate system snapshot\e[0m"
+  echo -e "\e[32m$(omarchy-i18n snapshot.create)\e[0m"
 
   for config in "${CONFIGS[@]}"; do
     sudo snapper -c "$config" create -c number -d "$DESC"
     sudo snapper -c "$config" cleanup number
   done
 
-  echo "Snapshots can be selected during boot."
+  # No wait for a boot entry as on systemd-boot: grub-btrfsd adds the new
+  # snapshot to the GRUB menu by itself.
+  echo "$(omarchy-i18n snapshot.bootSelectable)"
+  ;;
+list)
+  sudo snapper -c root list
+  ;;
+boot)
+  # Upstream arms a one-shot systemd-boot entry; GRUB's snapshot entries are
+  # picked by hand.
+  echo "Pick a snapshot from the GRUB menu (the snapshots submenu) instead." >&2
+  exit 1
   ;;
 restore)
-  restore
+  case ${2:-} in
+  "")
+    restore ""
+    ;;
+  --cancel)
+    echo "No restore is waiting: on Omadora a restore takes effect at once." >&2
+    exit 1
+    ;;
+  backup)
+    echo "Undoing a restore is not supported on Omadora; the system it replaced is kept as the subvolume root.old-<time>." >&2
+    exit 1
+    ;;
+  *)
+    [[ $2 =~ ^[0-9]+$ ]] || { echo "$USAGE" >&2; exit 1; }
+    restore "$2"
+    ;;
+  esac
+  ;;
+*)
+  echo "$USAGE" >&2
+  exit 1
   ;;
 esac

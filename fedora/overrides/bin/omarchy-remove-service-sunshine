@@ -43,7 +43,7 @@ close_firewall_ports() {
 
 disable_hyprland_autostart() {
   if [[ -f $HYPR_AUTOSTART_FILE ]]; then
-    sed -i "\|^$HYPR_AUTOSTART_ENTRY$|d" "$HYPR_AUTOSTART_FILE"
+    sed --follow-symlinks -i "\|^$HYPR_AUTOSTART_ENTRY$|d" "$HYPR_AUTOSTART_FILE"
   fi
 }
 

@@ -12,6 +12,10 @@ set -e
 sudo dnf reinstall -y omarchy omarchy-settings omadora-repos
 sudo dnf distro-sync --refresh -y
 
+# Upstream leaves pipewire-jack (an aarch64 default) out where jack or jack2 is
+# installed: it conflicts with both, and pacman would remove them for it.
+# Fedora's pipewire-jack-audio-connection-kit installs beside
+# jack-audio-connection-kit, so nothing is left out here.
 default_packages=$(omarchy-pkg-defaults)
 mapfile -t packages <<<"$default_packages"
 omarchy-pkg-add "${packages[@]}"

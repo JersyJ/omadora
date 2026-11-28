@@ -4,8 +4,12 @@
 
 # Fedora fork: there is no AUR. Apps from outside the RPM repositories come
 # from Flathub instead (fedora/packages/map.tsv), so this step updates those.
-# omarchy update runs it after revoking sudo, as upstream does for yay;
-# system-wide Flatpak updates go through polkit like any other Flatpak call.
+# omarchy update still holds sudo here, as upstream does for yay, but Flatpak
+# does not use it: polkit lets the active local session update system-wide
+# apps and runtimes (allow_active=yes for app-update and runtime-update), and
+# a runtime an update newly needs falls under Flatpak's own rule for wheel.
+# Upstream's GOROOT/GOBIN reset is for Go PKGBUILDs, which Flatpak never
+# builds. Upstream's catalog has no Flatpak heading, so it stays in English.
 if omarchy-cmd-present flatpak && [[ -n $(flatpak list --system --app --columns=application 2>/dev/null) ]]; then
   echo -e "\e[32m\nUpdate Flatpak apps\e[0m"
   flatpak update --system -y --noninteractive || exit 1
