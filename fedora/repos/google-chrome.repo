@@ -1,0 +1,12 @@
+# Google Chrome: upstream's default browser, so a base repository rather than
+# an on-demand one. The file name and section are the ones Chrome's own
+# package writes; omadora-repos' /etc/default/google-chrome stops it from
+# writing them, and the literal x86_64 is the baseurl Chrome's daily cron job
+# checks for, so it leaves this file alone.
+[google-chrome]
+name=Google Chrome
+baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/omadora/google.asc
+includepkgs=google-chrome-stable

@@ -11,3 +11,4 @@ copr-jmarcoshp-grub-btrfs.asc	https://download.copr.fedorainfracloud.org/results
 mise.asc	https://mise.jdx.dev/gpg-key.pub
 microsoft.asc	https://packages.microsoft.com/keys/microsoft.asc
 microsoft-rhel10.asc	https://packages.microsoft.com/rhel/10/prod/repodata/repomd.xml.key
+google.asc	https://dl.google.com/linux/linux_signing_key.pub

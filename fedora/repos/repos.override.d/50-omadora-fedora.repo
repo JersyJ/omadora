@@ -1,0 +1,13 @@
+# Keeps Fedora's own pi-coding-agent out. Ours (our COPR) follows upstream's
+# releases; Fedora's is an older Node-based build that a higher Fedora version
+# would otherwise install over it. Fedora's release package owns its .repo
+# files, so the limit is a dnf5 override, installed in /etc/dnf/repos.override.d/.
+
+[fedora]
+excludepkgs=pi-coding-agent
+
+[updates]
+excludepkgs=pi-coding-agent
+
+[updates-testing]
+excludepkgs=pi-coding-agent

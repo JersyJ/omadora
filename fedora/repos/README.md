@@ -11,7 +11,9 @@ Each third-party repository has an `includepkgs=` limit with only the packages t
 | `coprs.repo` | `/etc/yum.repos.d/` | Single-app COPRs: lazygit, gpu-screen-recorder, moonlight-qt |
 | `mise.repo` | `/etc/yum.repos.d/` | mise's vendor repository |
 | `microsoft.repo`, `microsoft-edge.repo` | `/etc/yum.repos.d/` | Intune Portal, its identity broker, Defender for Endpoint (Microsoft's RHEL 10 repository) and Edge. Company compliance requires them (`docs/INTUNE.md`) |
+| `google-chrome.repo` | `/etc/yum.repos.d/` | Google Chrome, upstream's default browser (see below) |
 | `repos.override.d/50-omadora-rpmfusion.repo` | `/etc/dnf/repos.override.d/` | Limits for RPM Fusion. RPM Fusion's release packages own its repository files |
+| `repos.override.d/50-omadora-fedora.repo` | `/etc/dnf/repos.override.d/` | Keeps Fedora's older pi-coding-agent out of `fedora`, `updates` and `updates-testing`, so ours from our COPR stays installed |
 | `keys/*.asc` | `/etc/pki/rpm-gpg/omadora/` | Signing keys of the repositories above (`keys/sources.tsv` gives where each key is published) |
 | `versionlock.toml` | `/etc/dnf/versionlock.toml` | Hyprland at 0.56.2, Quickshell at 0.3 |
 | `on-demand/*.repo` | `/etc/yum.repos.d/`, when an app needs it | Vendor repositories and app COPRs for Omarchy's optional installers (`on-demand/README.md`) |
@@ -19,6 +21,12 @@ Each third-party repository has an `includepkgs=` limit with only the packages t
 ## Signing keys
 
 `omadora-repos` imports the keys after each install or upgrade, together with Fedora's and RPM Fusion's keys. dnf5-automatic cannot answer a key prompt. Without the keys, the daily security updates fail on a fresh install. The weekly repository check compares the keys with the published keys.
+
+## Google Chrome's own repository file
+
+Chrome's package writes `/etc/yum.repos.d/google-chrome.repo` in its `%post`, without our `includepkgs` limit, unless `/etc/default/google-chrome` says `repo_add_once="false"`. omadora-repos ships that setting, with the same bytes as Fedora's `fedora-workstation-repositories`, so both packages can own it. The kickstart installs Chrome and omadora-repos in one transaction, in an order that nothing fixes, so a Lua `%pretrans` writes the setting before any package installs. Our file has the same name and section as Google's, so there is never a second `[google-chrome]`, and its `baseurl` is the one Chrome's daily cron job checks for, so the job leaves it alone.
+
+Machines that installed Chrome before it was a base repository have Google's unlimited file and the old on-demand copy, `omadora-google-chrome.repo`. rpm keeps Google's file and saves ours as `.rpmnew`; omadora-repos' `%posttrans` puts ours in place and removes the old copy.
 
 ## Checks
 
