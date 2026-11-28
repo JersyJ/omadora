@@ -60,6 +60,9 @@ Requires:       snapper
 Requires:       libdnf5-plugin-actions
 Requires:       dnf5-plugin-automatic
 Requires:       grub-btrfs
+# Upstream's connectivity drop-in (ping.omacom.io) is excluded; NetworkManager
+# probes Fedora's endpoint instead, which the network panel opens (patch 0020)
+Requires:       NetworkManager-config-connectivity-fedora
 Requires(pre):  coreutils
 Requires(post): systemd
 Requires(post): coreutils

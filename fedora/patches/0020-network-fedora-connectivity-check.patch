@@ -1,0 +1,18 @@
+Fedora fork: Omadora keeps Fedora's NetworkManager connectivity check
+(fedoraproject.org, from NetworkManager-config-connectivity-fedora) instead of
+upstream's ping.omacom.io drop-in, which fedora/build/exclude.txt leaves out.
+The network panel's sign-in button must open the URL NetworkManager probes.
+
+--- a/shell/plugins/panels/network/Model.js	2026-11-28 20:14:52.840486103 +0100
++++ b/shell/plugins/panels/network/Model.js	2026-11-28 20:14:52.849628178 +0100
+@@ -51,7 +51,9 @@
+ 
+ // A known plain-HTTP endpoint lets the network redirect the browser to its
+ // login page. Never execute or automatically open an untrusted Location header.
+-var captivePortalUrl = "http://ping.omacom.io/nm-check.txt"
++// Fedora fork: NetworkManager probes Fedora's endpoint (NetworkManager-config-
++// connectivity-fedora); open the same URL, as a portal may intercept only it.
++var captivePortalUrl = "http://fedoraproject.org/static/hotspot.txt"
+ 
+ function connectivityState(kind, connectivity, states, checksEnabled, limitedSettled) {
+   if (kind === "disconnected") return "none"

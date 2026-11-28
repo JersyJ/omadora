@@ -22,3 +22,4 @@ etc/systemd/system/ufw.service    # ufw unit override; Omadora's firewall is fir
 etc/tmpfiles.d/linux-modules-cleanup.conf  # Arch's kernel-modules-hook; dnf keeps and removes whole kernels
 default/boot/pacman               # mkinitcpio pacman hooks for the systemd-boot backend; Fedora boots GRUB2 with dracut
 default/initcpio                  # mkinitcpio hooks; Fedora builds its initramfs with dracut
+etc/NetworkManager/conf.d/omarchy-connectivity.conf  # probes ping.omacom.io; Omadora keeps Fedora's connectivity check (NetworkManager-config-connectivity-fedora, patch 0020)
