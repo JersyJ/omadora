@@ -1,16 +1,20 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-hyprland-titlebars (0.2.2-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-hyprland-titlebars (0.4.0-5).
 # Based on whelanh/omarchy-fedora (MIT).
 
 %global debug_package %{nil}
 # A Hyprland plugin only loads into the exact Hyprland build it was compiled
-# against (upstream: hyprland=0.56.2, rebuild_on: hyprland). Pin the binary
+# against (upstream: hyprland=0.57.2, rebuild_on: hyprland). Pin the binary
 # package to the hyprland-devel in the build root; empty while packing the SRPM.
+# The plugin's load check compares Hyprland's commit and the major.minor of
+# aquamarine, hyprutils, hyprgraphics, hyprcursor and hyprlang that Hyprland
+# was built with. A nett00n rebuild of the same tag can move any of them, so
+# the pin keeps the full EVR and dnf holds Hyprland until the plugin is rebuilt.
 %global hyprland_evr %(rpm -q --qf '%%{VERSION}-%%{RELEASE}' hyprland-devel 2>/dev/null | grep -v 'not installed' || :)
 %global _lto_cflags %{nil}
 
 Name:           omarchy-hyprland-titlebars
-Version:        0.2.2
-Release:        1%{?dist}
+Version:        0.4.0
+Release:        5%{?dist}
 Summary:        Titlebars for Omarchy's floating workspace mode
 
 License:        BSD-3-Clause AND MIT
@@ -19,6 +23,9 @@ Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
+# The COPR build root does not apply versionlock.toml: bound Hyprland here, or
+# a new nett00n release would be built against before the lock moves.
+BuildRequires:  (hyprland-devel >= 0.57.2 with hyprland-devel < 0.57.3)
 BuildRequires:  pkgconfig(hyprland)
 BuildRequires:  pkgconfig(libdrm)
 BuildRequires:  pkgconfig(libinput)
@@ -60,6 +67,9 @@ install -Dm644 LICENSE.MIT %{buildroot}%{_datadir}/licenses/%{name}/LICENSE.MIT
 %{_prefix}/lib/omarchy-hyprland-titlebars/titlebars.so
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.4.0-5
+- Update to 0.4.0 for Hyprland 0.57.2, following omarchy-pkgs.
+
 * Tue Oct 13 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.2.2-1
 - Update to 0.2.2, following omarchy-pkgs.
 
