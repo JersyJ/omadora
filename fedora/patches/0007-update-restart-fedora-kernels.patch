@@ -2,9 +2,9 @@ Fedora fork: Fedora keeps previous kernels installed (installonly), so ask
 whether the newest installed kernel is the running one instead of whether the
 running kernel is still on disk.
 
---- a/bin/omarchy-update-restart	2026-10-13 18:33:04.683308683 +0200
-+++ b/bin/omarchy-update-restart	2026-10-13 18:33:04.691562978 +0200
-@@ -23,19 +23,15 @@
+--- a/bin/omarchy-update-restart	2026-11-28 18:19:42.799640660 +0100
++++ b/bin/omarchy-update-restart	2026-11-28 18:19:42.813423399 +0100
+@@ -23,12 +23,14 @@
  
  if [[ $mode != "--services-only" ]]; then
    running_kernel=$(uname -r)
@@ -12,23 +12,15 @@ running kernel is still on disk.
 +  kernel_updated=false
  
 -  # Every kernel package owns modules.builtin; Arch Linux ARM's ships no vmlinuz here (#12440).
--  for kernel in "$kernel_modules_path"/*/modules.builtin; do
--    if [[ -f $kernel ]] && pacman -Qo "$kernel" &>/dev/null; then
--      installed_kernel=$(basename "$(dirname "$kernel")")
--
--      if [[ $installed_kernel == $running_kernel ]]; then
--        kernel_updated=false
--        break
--      fi
--    fi
--  done
+-  if [[ -f $kernel_modules_path/$running_kernel/modules.builtin ]] &&
+-    pacman -Qo -- "$kernel_modules_path/$running_kernel/modules.builtin" &>/dev/null; then
+-    kernel_updated=false
 +  # Fedora keeps the previous kernels installed, so the running kernel stays
 +  # on disk after an update: compare it with the newest installed one.
 +  newest_kernel=$(rpm -q --last kernel-core 2>/dev/null | head -1 | awk '{ print $1 }')
 +  newest_kernel=${newest_kernel#kernel-core-}
 +  if [[ -n $newest_kernel && $newest_kernel != "$running_kernel" ]]; then
 +    kernel_updated=true
-+  fi
+   fi
  
    if [[ $kernel_updated == "true" ]]; then
-     confirm_reboot "Linux kernel has been updated. Reboot?"
