@@ -106,10 +106,38 @@ mapfile -t packages < <(printf '%s\n' "${packages[@]}" | sort -u)
 info "Resolving ${#packages[@]} packages (${#skipped[@]} skipped: not built in our COPR yet)"
 (( ${#skipped[@]} == 0 )) || printf '  skipped: %s\n' "${skipped[*]}"
 
+resolves() {
+  ! grep -qE '^(Problem|No match for argument|Failed to resolve)' "$1" && grep -q '^Transaction Summary' "$1"
+}
+
+# omarchy-hyprland-titlebars requires the exact Hyprland build it was compiled
+# against. When it is all that fails, say which build it needs and which one
+# dnf picks instead, and how to fix it.
+explain_titlebars() {
+  local log=$1 rest name built picked
+  local others=()
+
+  grep -q 'omarchy-hyprland-titlebars-.* requires hyprland' "$log" || return 0
+  for name in "${packages[@]}"; do
+    [[ $name == "omarchy-hyprland-titlebars" ]] || others+=("$name")
+  done
+  rest=$(mktemp)
+  dnf install --assumeno --allowerasing "${others[@]}" >"$rest" 2>&1 || true
+  resolves "$rest" || return 0
+  built=$(dnf repoquery --quiet --arch x86_64 --latest-limit=1 --requires omarchy-hyprland-titlebars | sed -n 's/^hyprland(x86-64) = //p') || return 0
+  picked=$(awk '$1 == "hyprland" && $2 == "x86_64" { sub(/^0:/, "", $3); print $3; exit }' "$rest")
+  [[ -n $built && -n $picked && $built != "$picked" ]] || return 0
+  if [[ ${built%-*} == "${picked%-*}" ]]; then
+    die "omarchy-hyprland-titlebars alone holds the set back: it was built against hyprland $built, and nett00n has since rebuilt Hyprland as $picked. Rebuild the plugin: the fedora-titlebars workflow does it daily on main (run it from the Actions tab to do it now), or by hand: copr-cli build-package jersyj/omadora --name omarchy-hyprland-titlebars"
+  fi
+  die "omarchy-hyprland-titlebars alone holds the set back: it was built against hyprland $built, but fedora/repos/versionlock.toml selects $picked. Build the plugin's recipe for that Hyprland on main (fedora-ci's copr job does it when the recipe changes; by hand: copr-cli build-package jersyj/omadora --name omarchy-hyprland-titlebars)"
+}
+
 log=$(mktemp)
 dnf install --assumeno --allowerasing "${packages[@]}" >"$log" 2>&1 || true
-if grep -qE '^(Problem|No match for argument|Failed to resolve)' "$log" || ! grep -q '^Transaction Summary' "$log"; then
+if ! resolves "$log"; then
   cat "$log"
+  explain_titlebars "$log"
   die "the package set does not resolve"
 fi
 sed -n '/^Transaction Summary/,/^$/p' "$log"

@@ -1,11 +1,11 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/hermes-desktop (2026.9.7-5): built
+# Mirrors omacom/omarchy-pkgs pkgbuilds/hermes-desktop (2026.9.7-7): built
 # from the release tag with the repository's own npm workspace (which fetches
 # Electron and rebuilds node-pty, so the COPR build needs network access).
 # Omarchy's Hermes installer seeds this prebuilt release into the user's
 # Hermes checkout so its updater can rebuild it in place.
 # Not registered in COPR and "todo" in the package map: its Vite build segfaults in the Fedora 45 build environment.
 
-%global pkgs_commit e499d021c69d27e0750f77f9af7cd68534c8016f
+%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
 # The tag's commit: the app pins its first-launch bootstrap to it.
 %global hermes_commit 2237be355906fbe6065ce1815711eee52b2d646e
 %global debug_package %{nil}
@@ -15,7 +15,7 @@
 
 Name:           hermes-desktop
 Version:        2026.9.7
-Release:        5%{?dist}
+Release:        7%{?dist}
 Summary:        Native desktop shell for Hermes Agent
 License:        MIT
 URL:            https://github.com/NousResearch/hermes-agent
@@ -26,7 +26,7 @@ Source3:        https://raw.githubusercontent.com/omacom/omarchy-pkgs/%{pkgs_com
 Source4:        https://raw.githubusercontent.com/omacom/omarchy-pkgs/%{pkgs_commit}/pkgbuilds/hermes-desktop/runtime.patch
 Source5:        https://raw.githubusercontent.com/omacom/omarchy-pkgs/%{pkgs_commit}/pkgbuilds/hermes-desktop/runtime-test.py
 
-ExclusiveArch:  x86_64
+ExclusiveArch:  x86_64 aarch64
 AutoReqProv:    no
 
 # Vite's native bundler crashes under Fedora's default Node.js 22; build with 24.
@@ -108,7 +108,12 @@ python3 "%{SOURCE5}" "$PWD" "%{SOURCE4}" "%{SOURCE1}"
 
 %install
 install -d %{buildroot}/opt/%{name}
+# electron-builder omits the arch suffix only for its default target (x86_64).
+%ifarch aarch64
+cp -a apps/desktop/release/linux-arm64-unpacked/. %{buildroot}/opt/%{name}/
+%else
 cp -a apps/desktop/release/linux-unpacked/. %{buildroot}/opt/%{name}/
+%endif
 install -D -m 0755 "%{SOURCE1}" %{buildroot}%{_bindir}/%{name}
 install -D -m 0644 scripts/install.sh %{buildroot}%{_datadir}/%{name}/install.sh
 # Omarchy's installer still requires this patch; the release includes the fix,
@@ -135,5 +140,10 @@ chmod 0755 %{buildroot}/opt/%{name}/chrome-sandbox
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.9.7-7
+- Follow omarchy-pkgs 2026.9.7-7: allow aarch64 (installs electron-builder's
+  linux-arm64-unpacked; not built here, the COPR is x86_64 only), and the
+  launcher opens the newest app of an ARM runtime.
+
 * Tue Oct 13 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.9.7-5
 - Package for Omadora, mirroring omarchy-pkgs.

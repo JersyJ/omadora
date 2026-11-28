@@ -1,13 +1,13 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/superwhisper-bin (1.0.2-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/superwhisper-bin (1.3.1-1).
 # Based on whelanh/omarchy-fedora (MIT).
 
-%global pkgs_commit e499d021c69d27e0750f77f9af7cd68534c8016f
+%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
 %global debug_package %{nil}
 %global __strip /bin/true
 %global __brp_check_rpaths %{nil}
 
 Name:           superwhisper-bin
-Version:        1.0.2
+Version:        1.3.1
 Release:        1%{?dist}
 Summary:        Local and cloud voice dictation with Superwhisper
 
@@ -66,6 +66,8 @@ text-commit addon. Local models are downloaded through Superwhisper's settings.
 minisign -Vm "%{SOURCE0}" -x "%{SOURCE1}" -p "%{SOURCE2}"
 %setup -q -c -T -n %{name}-%{version}
 tar --zstd -xf "%{SOURCE0}"
+# The archive must hold the version it is named for (as the PKGBUILD checks).
+[ "$(cat superwhisper-omarchy-x86_64-%{version}/VERSION)" = "%{version}" ] || exit 1
 
 # Qt 6.12 adds a Color type that shadows Omarchy's palette singleton; qualify
 # the bundled panel's palette references (mirrors the Omarchy PKGBUILD).
@@ -132,6 +134,10 @@ sed 's|@LIBRARY@|/opt/superwhisper/lib/fcitx5/libsuperwhisper-fcitx5|' \
 /opt/superwhisper
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.3.1-1
+- Update to 1.3.1, following omarchy-pkgs: setup-user places a newly linked
+  panel in the bar's tray section.
+
 * Tue Oct 13 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.0.2-1
 - Update to 1.0.2, following omarchy-pkgs.
 

@@ -3,23 +3,25 @@
 # its own: see fedora/docs/SYNC.md.
 version = "1.0"
 
-# omarchy-hyprland-titlebars requires hyprland=0.56.2, and Omarchy's Lua config
-# targets it. Any nett00n rebuild of 0.56.2 is fine.
+# omarchy-hyprland-titlebars requires hyprland=0.57.2, and Omarchy's Lua config
+# targets it. The lock allows every nett00n rebuild of 0.57.2, but the plugin
+# requires the exact build it was compiled against, so dnf stays on that build
+# until the plugin is rebuilt.
 [[packages]]
 name = "hyprland"
 [packages.metadata]
-comment = "Omarchy pins Hyprland 0.56.2"
+comment = "Omarchy pins Hyprland 0.57.2"
 [[packages.conditions]]
 key = "evr"
 comparator = ">="
-value = "0.56.2"
+value = "0.57.2"
 [[packages.conditions]]
 key = "evr"
 comparator = "<"
-value = "0.56.3"
+value = "0.57.3"
 
-# Omarchy's shell needs Quickshell 0.3.1 or newer (migration 1787399318); a
-# new minor release changes its QML API.
+# Omarchy's shell is written for Quickshell 0.3.2 (omarchy-pkgs builds 0.3.2
+# plus seven fixes from master); a new minor release changes its QML API.
 [[packages]]
 name = "quickshell"
 [packages.metadata]
@@ -27,7 +29,7 @@ comment = "Omarchy's shell is written for Quickshell 0.3"
 [[packages.conditions]]
 key = "evr"
 comparator = ">="
-value = "0.3.1"
+value = "0.3.2"
 [[packages.conditions]]
 key = "evr"
 comparator = "<"

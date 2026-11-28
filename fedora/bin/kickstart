@@ -137,6 +137,9 @@ services --disabled=sshd
 firstboot --disable
 $( (( reboot )) && echo "reboot" || echo "# no reboot: inspect the install, then reboot by hand" )
 
+# Anaconda ignores omadora-repos' limits on Fedora's repositories
+# (repos.override.d), and url takes no --excludepkgs: Fedora's pi-coding-agent
+# is older than ours, so ours installs.
 url --mirrorlist=https://mirrors.fedoraproject.org/mirrorlist?repo=fedora-$release&arch=\$basearch
 repo --name=updates --mirrorlist=https://mirrors.fedoraproject.org/mirrorlist?repo=updates-released-f$release&arch=\$basearch
 $(rpmfusion_lines)

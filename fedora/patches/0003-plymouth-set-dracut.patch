@@ -1,18 +1,19 @@
-Fedora fork: rebuild the initramfs with dracut instead of mkinitcpio or Limine's
-hook after changing the Plymouth theme.
+Fedora fork: rebuild the initramfs through omarchy-boot-rebuild, which runs
+dracut on Omadora, instead of mkinitcpio after changing the Plymouth theme.
 
---- a/bin/omarchy-plymouth-set	2026-10-12 18:12:27.519117713 +0200
-+++ b/bin/omarchy-plymouth-set	2026-10-12 18:12:27.527582587 +0200
-@@ -373,9 +373,7 @@
+--- a/bin/omarchy-plymouth-set	2026-11-28 21:00:04.594935454 +0100
++++ b/bin/omarchy-plymouth-set	2026-11-28 21:00:04.605240351 +0100
+@@ -373,9 +373,8 @@
  if [[ $mode != "refresh-sddm" ]]; then
    sudo plymouth-set-default-theme omarchy
  
--  if omarchy-cmd-present limine-mkinitcpio; then
--    sudo limine-mkinitcpio
--  else
+-  if [[ $(omarchy-boot-backend) == none ]]; then
 -    sudo mkinitcpio -P
+-  else
+-    sudo omarchy-boot-rebuild
 -  fi
-+  # Fedora fork: Fedora's initramfs comes from dracut; rebuild every
-+  # installed kernel's so the splash shows whichever one boots.
-+  sudo dracut --force --regenerate-all
++  # Fedora fork: omarchy-boot-backend prints none on GRUB, and our
++  # omarchy-boot-rebuild builds every installed kernel's dracut image, so the
++  # splash shows whichever one boots.
++  sudo omarchy-boot-rebuild
  fi

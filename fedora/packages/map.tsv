@@ -7,19 +7,33 @@
 arch_name	fedora_names	source	note
 1password	1password	repo:1password	
 1password-cli	1password-cli	repo:1password	
+acer-aspire-16-ai-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 aether	aether	ours	Spec: whelanh/omarchy-fedora (MIT)
 alacritty	alacritty	fedora	
 alsa-utils	alsa-utils	fedora	
+amp-cli	amp	mise:amp	registry amp (npm:@ampcode/cli); releases daily, so it needs mise's 24h cooldown off, which omadora_pkg_add sets (MISE_MINIMUM_RELEASE_AGE=0), as upstream's wrappers do
+amp-desktop-bin		todo	Amp ships only a .deb; would need a recipe in our COPR
+anduril-bluechip-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+antigravity		todo	Google publishes an RPM repository (us-central1-yum.pkg.dev/projects/antigravity-auto-updater-dev/antigravity-rpm); needs an on-demand repo file and key
+antigravity-cli	agy	mise:antigravity-cli	no Fedora package; registry id (aqua:google-antigravity/antigravity-cli), the id 1795441383 checks
 apple-bcm-firmware		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 apple-bcm-firmware-fetcher		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 apple-t2-audio-config		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 archlinuxarm-keyring		drop	Arch Linux ARM's keyring; no Fedora equivalent needed
 asdcontrol		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+asus-proart-p14-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+asus-proart-pz13-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+asus-zenbook-14-ux3480qa-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+asus-zenbook-a16-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+asus-zenbook-a16-firmware		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+asus-zenbook-a16-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 asusctl		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+ath12k-board-fallback		drop	board data for Qualcomm ath12k/ath11k Wi-Fi cards; the ZBook's Wi-Fi is Intel (iwlwifi), and the fork's all.sh leaves fix-ath12k-board-data.sh out
 autoconf-archive	autoconf-archive	fedora	
 avahi	avahi	fedora	
 base		drop	Fedora minimal install already provides the base system (@core)
 base-devel	@development-tools	fedora	dnf group
+basecamp-cli	basecamp	mise:basecamp	no Fedora package; registry id (github:basecamp/basecamp-cli), the id 1795441383 checks
 bash-completion	bash-completion	fedora	
 bat	bat	fedora	
 bitwarden	com.bitwarden.desktop	flatpak	published by Bitwarden on Flathub; COPRs are personal
@@ -36,18 +50,27 @@ btop	btop	fedora
 btrfs-progs	btrfs-progs	fedora	
 chromium	chromium	fedora	
 clang	clang	fedora	
+claude-code	claude	mise:claude	no Fedora or vendor RPM; registry id (aqua:anthropics/claude-code), the id 1795441383 checks
 claude-desktop	claude-desktop	ours	Anthropic's .deb repacked (fedora/rpm/claude-desktop); no Fedora build from Anthropic
 cliamp	cliamp	ours	Spec: whelanh/omarchy-fedora (MIT)
+cloudflare-cli	cf	mise:npm:cf	npm:cf as 1795441383 checks; the registry's bare cf is Cloud Foundry's CLI. Needs nodejs (base)
+cmake	cmake	fedora	
 composer	composer	fedora	
+crun	crun	fedora	
+crush-bin	crush	mise:crush	no Fedora package; registry id (aqua:charmbracelet/crush), the id 1795441383 checks
 cups	cups	fedora	
 cups-browsed	cups-browsed	fedora	
 cups-filters	cups-filters	fedora	
 cups-pdf	cups-pdf	fedora	
 cups-pk-helper	cups-pk-helper	fedora	
 cursor-bin	cursor	repo:cursor	
+cursor-cli	cursor-agent	mise:cursor-agent	Cursor's RPM repository has only the editor (cursor, cursor-nightly); registry id http:cursor-agent, the id 1795441383 checks
 ddcutil	ddcutil	fedora	
+deepseek-dsh	dsh	mise:npm:@deepseek-ai/dsh	npm package with only prereleases, which mise's default 24h cooldown hides; omadora_pkg_add turns the cooldown off (MISE_MINIMUM_RELEASE_AGE=0), as upstream's wrappers do
 dell-xps-touchpad-haptics		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 dell-xps13-sidecar-amps		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+devin-cli	devin	mise:http:devin[platforms_linux_x64_url=https://static.devin.ai/cli/{{version}}/devin-{{version}}-x86_64-unknown-linux.tar.gz,bin_path=bin,version_list_url=https://static.devin.ai/cli/current/manifest.json,version_json_path=.version]	not in mise's registry: http:devin with the download options upstream's mise declaration used
+dingtalk-bin	com.dingtalk.DingTalk	flatpak	DingTalk ships only a .deb; Flathub's build is not verified. The menu launches the desktop id dingtalk, the Flatpak's is com.dingtalk.DingTalk
 disktree-bin	disktree-bin	ours	Spec: whelanh/omarchy-fedora (MIT)
 dkms	dkms	fedora	
 docker	moby-engine	fedora	Fedora's Docker engine build
@@ -65,7 +88,10 @@ evince	evince	fedora
 exfatprogs	exfatprogs	fedora	
 expac		drop	Arch-only tooling, no Fedora equivalent needed
 eza	eza	fedora	
+facetimehd-dkms		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+facetimehd-firmware-fetcher		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 fakeroot	fakeroot	fedora	
+fantasi	fantasi	ours	fedora/rpm/fantasi, new spec mirroring the omarchy-pkgs PKGBUILD
 fastfetch	fastfetch	fedora	
 fcitx5	fcitx5	fedora	
 fcitx5-chewing	fcitx5-chewing	fedora	added on quattro
@@ -74,28 +100,37 @@ fcitx5-gtk	fcitx5-gtk	fedora
 fcitx5-hangul	fcitx5-hangul	fedora	added on quattro
 fcitx5-mozc	fcitx5-mozc	fedora	added on quattro
 fcitx5-qt	fcitx5-qt	fedora	
+fcitx5-table-extra	fcitx5-table-extra	fedora	
 fd	fd-find	fedora	
 ffmpeg	ffmpeg	rpmfusion-free	full codecs; replaces Fedora's ffmpeg-free (dnf swap)
 ffmpegthumbnailer	ffmpegthumbnailer	fedora	
 firefox	firefox	fedora	
 flatpak	flatpak	fedora	
+flowtunes	flowtunes	ours	Spec mirrors omarchy-pkgs PKGBUILD
+folio	omarchy-folio	ours	Omarchy's Files (fedora/rpm/omarchy-folio); Fedora's own folio is Toolstack's unrelated notes app, so the RPM is renamed as whelanh/omarchy-fedora (MIT) does
 fontconfig	fontconfig	fedora	
 foot	foot	fedora	
 fprintd	fprintd fprintd-pam	fedora	Fedora ships pam_fprintd.so in fprintd-pam
+freebuff	freebuff	mise:github:CodebuffAI/codebuff-community[version_prefix=freebuff-v,asset_pattern=freebuff-linux-x64-baseline.tar.gz]	the GitHub release binary omarchy-pkgs packages; mise refuses npm:freebuff 0.2.38 (aube trust downgrade: no provenance)
 freerdp	freerdp	fedora	
+fuse3	fuse3	fedora	
 fwupd	fwupd	fedora	
 fzf	fzf	fedora	
+ghostscript	ghostscript	fedora	
 ghostty	ghostty	copr:mineiro/ghostty	dedicated COPR with a Fedora 45 build of the current release (scottames/ghostty has none yet)
 git	git	fedora	
+github-cli	gh	fedora	Fedora's gh (2.104.0); 1795441383 then uninstalls old Omadora's mise copy
+github-copilot-cli	copilot	mise:copilot	no Fedora package; registry id (aqua:github/copilot-cli), the id 1795441383 checks
 gliff	gliff	ours	Spec: whelanh/omarchy-fedora (MIT)
 gnome-calculator	gnome-calculator	fedora	
 gnome-disk-utility	gnome-disk-utility	fedora	
 gnome-keyring	gnome-keyring gnome-keyring-pam	fedora	Fedora splits pam_gnome_keyring.so out; SDDM unlocks the login keyring and passwd updates its password with it
 gnome-themes-extra		drop	retired in Fedora; GTK3 ships Adwaita-dark built in (verify in Phase 2)
-google-chrome	google-chrome-stable	repo:google-chrome	
+google-chrome	google-chrome-stable	repo:google-chrome	Google's repository, a base one since Chrome is upstream's default browser (fedora/repos/google-chrome.repo)
 gpu-screen-recorder	gpu-screen-recorder	copr:arabianq/gpu-screen-recorder	
 grim	grim	fedora	
 grok-bot	grok-bot	repo:grok-bot	xAI's own signed repository (served by Cursor)
+grok-cli	grok	mise:grok	xAI's grok-bot repository has only grok-bot; registry id (http:grok), the id 1795441383 checks
 gst-plugin-pipewire	pipewire-gstreamer	fedora	
 gtk4-layer-shell	gtk4-layer-shell	fedora	
 gum	gum	fedora	
@@ -106,6 +141,10 @@ helix	helix	fedora
 herdr	herdr	ours	Spec: whelanh/omarchy-fedora (MIT)
 hermes-desktop		todo	build fails: Vite's native bundler (rolldown) segfaults in the Fedora 45 COPR build (fedora/rpm/hermes-desktop); under investigation
 heroic-games-launcher-bin	com.heroicgameslauncher.hgl	flatpak	verified on Flathub
+hex-bin		todo	Anomaly publishes an RPM (hex) but no repository, and the only COPR (scottames/anomalyco) is marked personal use; needs a repack in our COPR like voxtype-bin
+hey-cli	hey	mise:hey-cli	no Fedora package; registry id (github:basecamp/hey-cli), the id 1795441383 checks
+hp-omnibook-3-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+hunk	hunk	mise:hunk	no Fedora package; registry id = aqua:modem-dev/hunk, the id 1795441383 checks; installed per user, updated by omarchy-update-mise
 hype	hype	ours	Spec: whelanh/omarchy-fedora (MIT)
 hyprland	hyprland	copr:nett00n/hyprland	versionlock to the Hyprland version upstream Omarchy pins
 hyprland-guiutils	hyprland-guiutils	copr:nett00n/hyprland	
@@ -117,18 +156,27 @@ imv	imv	fedora
 inetutils	hostname iputils	fedora	Arch inetutils provides hostname; Fedora splits it
 inotify-tools	inotify-tools	fedora	
 intel-ipu7-camera		drop	the ZBook's camera is USB UVC, not MIPI/IPU7 (probe 2026-10-12)
+intel-ipu7-drivers-dkms		drop	part of the IPU7 camera stack; the ZBook's camera is USB UVC
 intel-lpmd	intel-lpmd	fedora	
 intel-media-driver	intel-media-driver	rpmfusion-nonfree	full codec build; Fedora's libva-intel-media-driver lacks some codecs
 inxi	inxi	fedora	
+iptsd		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+jack	jack-audio-connection-kit	fedora	Arch has no jack package any more (jack2 provides the name); Fedora's JACK is JACK2
+jack2	jack-audio-connection-kit	fedora	
+jack2-dbus	jack-audio-connection-kit-dbus	fedora	
 jq	jq	fedora	
 kdenlive	kdenlive	fedora	
 kernel-modules-hook		drop	Arch-only tooling, no Fedora equivalent needed
+kilocode-cli	kilo	mise:npm:@kilocode/cli	npm package, as upstream's mise declaration; needs nodejs (base)
+kimi-code	kimi	mise:npm:@moonshot-ai/kimi-code	npm package, as upstream's mise declaration; needs nodejs (base)
 kitty	kitty	fedora	
+kmscon	kmscon kmscon-pango	fedora	Fedora splits the font engines out of kmscon; upstream draws setup with --font-engine=pango (mod-pango.so ships in kmscon-pango). Only omarchy-provision-owner runs it, and Omadora does not ship that unit
 lazydocker	lazydocker	ours	Upstream's release binary repacked (fedora/rpm/lazydocker), mirroring Arch's version; the COPRs lag (atim 0.23.3, rivenirvana 0.24.4)
 lazygit	lazygit	copr:boobaa/lazygit	
 less	less	fedora	
 lib32-nvidia-580xx-utils		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
 lib32-nvidia-utils		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
+libappindicator	libappindicator-gtk3	fedora	Arch's libappindicator is the GTK 3 build (it replaced libappindicator-gtk3)
 libappindicator-gtk3	libappindicator-gtk3	fedora	
 libfido2	libfido2	fedora	
 libfprint	libfprint	fedora	
@@ -145,12 +193,22 @@ limine		drop	Fedora uses GRUB2 + snapper + grub-btrfs instead of Limine
 limine-mkinitcpio-hook		drop	Fedora uses GRUB2 + snapper + grub-btrfs instead of Limine
 limine-snapper-sync		drop	Fedora uses GRUB2 + snapper + grub-btrfs instead of Limine
 linux		drop	Fedora's stock kernel is used (listed up to v4.0.3)
+linux-aarch64		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+linux-aarch64-headers		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 linux-firmware	linux-firmware	fedora	Fedora splits Intel's Wi-Fi and Bluetooth firmware out; the omarchy package requires the ZBook's (iwlwifi-mld-firmware, iwlbluetooth-firmware)
 linux-firmware-cirrus-dx13260		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 linux-firmware-marvell		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+linux-firmware-qcom		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 linux-headers		drop	Fedora's stock kernel is used (listed up to v4.0.3)
+linux-n1x		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+linux-n1x-headers		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 linux-omarchy		drop	Fedora's stock kernel is used
 linux-omarchy-headers		drop	Fedora's stock kernel is used
+linux-omarchy-ipu7		drop	IPU7 modules prebuilt for linux-omarchy; Fedora's stock kernel is used and the ZBook's camera is USB UVC
+linux-omarchy-n1x		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+linux-omarchy-n1x-headers		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+linux-omarchy-nvidia-open		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12); modules prebuilt for linux-omarchy, Fedora's path would be RPM Fusion's akmod-nvidia
+linux-omarchy-v4l2loopback	akmod-v4l2loopback	rpmfusion-free	v4l2loopback prebuilt for linux-omarchy; on Fedora the same akmod as v4l2loopback-dkms builds it for the stock kernel
 linux-ptl		drop	Panther Lake kernel for Arch; Fedora's 7.2 kernel supports Panther Lake (listed up to v4.0.3)
 linux-ptl-headers		drop	Panther Lake kernel for Arch (listed up to v4.0.3)
 linux-t2		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
@@ -166,48 +224,73 @@ macbook12-spi-driver-dkms		drop	hardware not supported by this fork (HP ZBook 8 
 man-db	man-db	fedora	
 mariadb-libs	mariadb-connector-c	fedora	
 microsoft-edge-stable-bin	microsoft-edge-stable	repo:microsoft-edge	
+microsoft-surface-laptop-7-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+microsoft-surface-laptop-8-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+microsoft-surface-pro-11-sensors		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+microsoft-surface-pro-11-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+microsoft-surface-snapdragon-addresses		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 minecraft-launcher	com.mojang.Minecraft	flatpak	
+minimax-code	mcode	mise:npm:@minimax-ai/code[allow_builds=better-sqlite3]	npm package; without allow_builds better-sqlite3's native module is not built (upstream's declaration set it)
 mise-bin	mise	repo:mise-repo	vendor repo https://mise.jdx.dev/rpm
 monologue	monologue	ours	Spec: whelanh/omarchy-fedora (MIT)
 moonlight-qt	moonlight-qt	copr:ferdiu/moonlight	F45 build present (6.2.0-1)
 mpv	mpv	fedora	
 mpv-mpris	mpv-mpris	fedora	
+muse-code	muse	mise:muse	no Fedora package; registry id (http:muse with Meta's URLs), the id 1795441383 checks
 nautilus	nautilus	fedora	
 nautilus-dropbox	nautilus-dropbox	repo:dropbox	
 nautilus-python	nautilus-python	fedora	
 neovim	neovim	fedora	
 networkmanager	NetworkManager NetworkManager-wifi NetworkManager-bluetooth	fedora	Arch's networkmanager includes the Wi-Fi and Bluetooth plugins and wpa_supplicant; Fedora splits them out
+nodejs	nodejs	fedora	Fedora's default stream (Node 22, owns /usr/bin/node); Arch's is the current release. npm comes as a weak dependency (nodejs-npm)
 nordvpn-bin	nordvpn	repo:nordvpn	
+notion-desktop		todo	Notion ships Linux only as a Flatpak from its own signed remote (app.linux-packages.notion.com), not Flathub; the package layer installs Flatpaks from Flathub only
 noto-fonts	google-noto-sans-fonts google-noto-serif-fonts google-noto-sans-mono-fonts	fedora	
 noto-fonts-cjk	google-noto-sans-cjk-fonts	fedora	
+noto-fonts-cjk-vf	google-noto-sans-cjk-vf-fonts google-noto-sans-mono-cjk-vf-fonts google-noto-serif-cjk-vf-fonts	fedora	Arch's package holds Sans, Sans Mono and Serif CJK; Fedora ships each variable family in its own package
 noto-fonts-emoji	google-noto-color-emoji-fonts	fedora	
 nss-mdns	nss-mdns	fedora	
 nvidia-580xx-dkms		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
 nvidia-580xx-utils		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
+nvidia-container-toolkit		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12); not in Fedora or RPM Fusion, NVIDIA's own rpm repo (nvidia.github.io/libnvidia-container) ships it
 nvidia-dkms		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
 nvidia-open-dkms		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
 nvidia-utils		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
 nvim	neovim	fedora	
 obs-studio	obs-studio	fedora	
 obsidian	md.obsidian.Obsidian	flatpak	needs a command-name wrapper where Omarchy launches obsidian
+oh-my-pi	omp	mise:oh-my-pi	no Fedora package; registry id (github:can1357/oh-my-pi), the id 1795441383 checks
 ollama	ollama	fedora	
 ollama-cuda		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
 ollama-rocm	ollama-rocm	fedora	
 ollama-vulkan	ollama-vulkan	fedora	
 omacalc	omacalc	ours	Spec: whelanh/omarchy-fedora (MIT)
 omacut	omacut	ours	Spec: whelanh/omarchy-fedora (MIT)
+omarchy-boot		drop	Limine boot stack (limine, its hooks, snapper); Fedora uses GRUB2 + snapper + grub-btrfs instead of Limine
 omarchy-emacs	omarchy-emacs	ours	fedora/rpm/omarchy-emacs; Emacs itself is Fedora's emacs-pgtk
 omarchy-herdr		drop	retired upstream; migrations only remove it
 omarchy-hyprland-titlebars	omarchy-hyprland-titlebars	ours	Hyprland plugin: must match nett00n's Hyprland build exactly; Spec: whelanh/omarchy-fedora (MIT)
 omarchy-keyring		drop	Omarchy's pacman signing keyring; Fedora verifies RPM signatures itself
+omarchy-local-ai	omarchy-local-ai	ours	fedora/rpm/omarchy-local-ai; carries a Podman :z label patch on the model mounts for SELinux
 omarchy-nvim	omarchy-nvim	ours	kammer/omadora is F44-only and too old for migration 1791723398. Spec: kamm3r/omadora-pkg (MIT)
+omarchy-power-profiles-daemon	power-profiles-daemon	fedora	Omarchy's build is stock 0.30 plus ARM drivers (RTX Spark/GB10, Apple, Snapdragon cpufreq); Omadora is x86_64-only, where those never probe. Fedora 45 ships the same 0.30 base. Only x86-relevant patch is the balanced-performance spelling fix (upstream !238), which arrives with the next ppd release
+omarchy-screensaver	omarchy-screensaver	ours	fedora/rpm/omarchy-screensaver; omarchy-launch-screensaver execs /usr/lib/omarchy-screensaver/omarchy-screensaver
+omarchy-speedtest	omarchy-speedtest	ours	Spec mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-speedtest (Go, stdlib only so no vendoring); installs /usr/lib/omarchy/speedtest for omarchy-network-speedtest
+omarchy-themes-backgrounds	omarchy-themes-backgrounds	ours	Spec mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-themes-backgrounds
+omarchy-themes-intros	omarchy-themes-intros	ours	Spec mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-themes-intros
+omarchy-themes-loops	omarchy-themes-loops	ours	Spec mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-themes-loops
 omasnap	omasnap	ours	Spec: whelanh/omarchy-fedora (MIT)
+omaview	omaview	ours	fedora/rpm/omaview; Omarchy's media viewer, not in Fedora
 omawrite	omawrite	ours	Spec: whelanh/omarchy-fedora (MIT)
 omazed	omazed	ours	fedora/rpm/omazed; Zed itself from COPR che/zed
 once-bin	once-bin	ours	release binary with its service (fedora/rpm/once-bin)
+openai-codex	codex	mise:codex	no Fedora package; registry id (aqua:openai/codex), the id 1795441383 checks
 openai-codex-desktop	chatgpt	url:https://persistent.oaistatic.com/codex-app-prod/linux/rpm/latest/chatgpt.x86_64.rpm	OpenAI's own RPM, which adds OpenAI's signed repository for updates
 openbsd-netcat	netcat	fedora	Fedora's netcat is the OpenBSD one
 openclaw	openclaw	fedora	
+opencode	opencode	mise:opencode	no Fedora package; registry id (npm:@opencode/cli, needs nodejs from base), the id 1795441383 checks
+opencode-desktop		todo	only a GitHub release RPM with no repository, or Flathub's unverified ai.opencode.opencode; source not decided
+openrouter-ori	ori	mise:ori	no Fedora package; registry id (aqua:OpenRouterLabs/ori-releases), the id 1795441383 checks
 openssh	openssh	fedora	
 owe	owe	ours	Spec: whelanh/omarchy-fedora (MIT)
 owe-lockfeed	owe-lockfeed	ours	Spec: whelanh/omarchy-fedora (MIT)
@@ -215,16 +298,24 @@ pacman		drop	Arch's package manager
 pacman-contrib		drop	Arch-only tooling, no Fedora equivalent needed
 pam-u2f	pam-u2f	fedora	
 pamixer	pamixer	fedora	
+papers	papers	fedora	
+pciutils	pciutils	fedora	
 perplexity		todo	not offered for now (decided 2026-10-13); recipe kept in fedora/rpm/perplexity, not registered in COPR
 php	php	fedora	
 php-sqlite	php-pdo	fedora	php-pdo provides pdo_sqlite and sqlite3
+pi-coding-agent	pi-coding-agent	ours	Upstream's Bun release binary repacked as omarchy-pkgs does. Fedora's pi-coding-agent is 0.80.3 (June 2026, before 1.0). ipilcher/pi-coding-agent drops Photon's WASM, so images are not resized, and it pulls in a second Node runtime
 pinta	com.github.PintaProject.Pinta	flatpak	Fedora's pinta is old and retired in Rawhide
 pipewire	pipewire	fedora	
 pipewire-alsa	pipewire-alsa	fedora	
 pipewire-jack	pipewire-jack-audio-connection-kit	fedora	
+pipewire-jack-client	pipewire-plugin-jack	fedora	PipeWire's JACK tunnel and SPA plugin (libpipewire-module-jack-tunnel, libspa-jack)
+pipewire-libcamera	pipewire-plugin-libcamera	fedora	Fedora's name for PipeWire's libcamera SPA plugin
 pipewire-pulse	pipewire-pulseaudio	fedora	
+plain	plain	ours	Omarchy's config file editor (omacom/plain), not in Fedora; fedora/rpm/plain mirrors the omarchy-pkgs PKGBUILD
+playwright-cli	playwright-cli	ours	Microsoft publishes it only to npm. Built like omarchy-pkgs' PKGBUILD (npm install at build time, falls back to Chromium at /usr/bin/chromium); only whelanh's COPR has a Fedora build
 plocate	plocate	fedora	
 plymouth	plymouth	fedora	omarchy-settings adds plymouth-plugin-label: Arch's plymouth includes those text renderers, and without them Fedora's 26.134.222 crashes drawing the theme
+podman	podman	fedora	
 postgresql-libs	libpq	fedora	
 power-profiles-daemon	power-profiles-daemon	fedora	conflicts with tuned-ppd if a Fedora spin installed it
 python-gobject	python3-gobject	fedora	
@@ -232,6 +323,7 @@ python-gpgme	python3-gpg	fedora
 python-poetry-core	python3-poetry-core	fedora	
 python-protobuf	python3-protobuf	fedora	
 python-terminaltexteffects		drop	upstream replaced it with ttfx; only migrations name it
+qcom-firmware-extract		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 qemu-user-static-binfmt	qemu-user-static	fedora	binfmt registration via systemd-binfmt
 qmk-hid		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 qrencode	qrencode	fedora	
@@ -241,12 +333,17 @@ qt6-imageformats	qt6-qtimageformats	fedora
 qt6-multimedia	qt6-qtmultimedia	fedora	
 qt6-svg	qt6-qtsvg	fedora	
 qt6-wayland	qt6-qtwayland	fedora	
-quickshell	quickshell	copr:nett00n/hyprland	Fedora's own quickshell is a stale 0.2.1 snapshot; nett00n ships 0.3.2 rebuilt against Fedora Qt
+qtengine	qtengine	ours	kossLAN's Qt platform theme, built in fedora/rpm/qtengine (split like the PKGBUILD; qtengine-qt5 is a subpackage nothing installs)
+quickshell	quickshell	copr:nett00n/hyprland	Fedora's own quickshell is a stale 0.2.1 snapshot; nett00n ships 0.3.2 rebuilt against Fedora Qt (upstream builds master 2b4501a)
 quickshell-git	quickshell	copr:nett00n/hyprland	Arch development build; Omadora uses nett00n's release build
+qwen-code	qwen	mise:qwen	no Fedora package; registry id (npm:@qwen-code/qwen-code), the id 1795441383 checks
+raspberry-pi-4-bluetooth-firmware		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 retroarch	retroarch	fedora	
 ripgrep	ripgrep	fedora	
 rlwrap	rlwrap	fedora	
+rtkit	rtkit	fedora	
 ruby	ruby	fedora	
+samsung-galaxy-book4-edge-14-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 satty	satty	copr:nett00n/hyprland	
 sddm	sddm	fedora	
 signal-desktop	org.signal.Signal	flatpak	no maintained COPR
@@ -266,10 +363,14 @@ superwhisper-bin	superwhisper-bin	ours	Spec: whelanh/omarchy-fedora (MIT)
 sushi	sushi gjs	fedora	Fedora's sushi runs /usr/libexec/org.gnome.NautilusPreviewer under gjs without requiring it; Arch's depends on gjs
 symfony-cli	symfony-cli	repo:symfony-stable	
 system-config-printer	system-config-printer	fedora	
+systemd-stub-omarchy		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+systemd-ukify	systemd-ukify	fedora	
 t2fanrd		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 t3code-bin		todo	not offered for now (decided 2026-10-13); recipe kept in fedora/rpm/t3code-bin, not registered in COPR
+t3code-nightly-bin		todo	not offered for now, like t3code-bin (decided 2026-10-13); todo keeps omarchy-pkg-present false, so migration 1792345511 stays a no-op
 tailscale	tailscale	fedora	
 tensaku		drop	removed upstream on quattro (omasnap replaced it; migration 1788129995 drops it)
+terminus-font	terminus-fonts terminus-fonts-console	fedora	Fedora splits the console PSFs (ter-v16b, ter-v32b) into terminus-fonts-console, under /usr/lib/kbd/consolefonts
 tesseract	tesseract	fedora	Same 5.5.3 as Arch; the omarchy package adds tesseract-osd, which Arch's tesseract depends on
 tesseract-data-eng	tesseract-langpack-eng	fedora	Fedora builds it from tessdata_fast (4 MB), Arch from tessdata (23 MB). On rendered screen text with capture-text's flags fast was as good or better (2026-10-13: 1.3% vs 2.2% character errors), so no repack. Fast models lack the legacy engine (--oem 0); capture-text uses --oem 1
 thermald	thermald	fedora	
@@ -291,6 +392,7 @@ unzip	unzip	fedora
 usage	usage	mise:usage	installed per user with mise use -g usage
 usbguard	usbguard	fedora	
 usbutils	usbutils	fedora	
+uv	uv	fedora	
 uwsm	uwsm	ours	Spec: Arch extra/uwsm; nett00n's build lacks uwsm-app and the Python modules uwsm imports
 v4l2-relayd		drop	part of the IPU7 camera stack; the ZBook's camera is USB UVC
 v4l2loopback-dkms	akmod-v4l2loopback	rpmfusion-free	
@@ -304,6 +406,7 @@ vulkan-asahi		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 vulkan-intel	mesa-vulkan-drivers	fedora	
 vulkan-radeon	mesa-vulkan-drivers	fedora	
 webp-pixbuf-loader	glycin-loaders	fedora	webp-pixbuf-loader is retired; glycin loaders read WebP (verify in Phase 2)
+wechat-bin	com.tencent.WeChat	flatpak	Tencent publishes RPMs but no repository; Flathub's build is current and not verified. The menu launches the desktop id wechat, the Flatpak's is com.tencent.WeChat
 whois	whois	fedora	
 wine-gecko	mingw32-wine-gecko mingw64-wine-gecko	fedora	
 wine-mono	wine-mono	fedora	
@@ -318,6 +421,8 @@ xdebug	php-pecl-xdebug3	fedora
 xdg-desktop-portal-gtk	xdg-desktop-portal-gtk	fedora	
 xdg-desktop-portal-hyprland	xdg-desktop-portal-hyprland	copr:nett00n/hyprland	
 xdg-terminal-exec	xdg-terminal-exec	fedora	
+xdg-user-dirs	xdg-user-dirs	fedora	
+xorg-xrandr	xrandr	fedora	
 xournalpp	xournalpp	fedora	
 xpadneo-dkms	akmod-xpadneo xpadneo	copr:neovi/xpadneo	
 yaru-icon-theme	yaru-icon-theme	fedora	F45 has 25.10 (Arch 26.10); older is acceptable

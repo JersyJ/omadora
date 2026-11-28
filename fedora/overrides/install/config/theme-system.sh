@@ -1,15 +1,12 @@
-# Set links for Nautilus action icons
-mkdir -p /usr/share/icons/Yaru/scalable/actions
-ln -snf /usr/share/icons/Adwaita/symbolic/actions/go-previous-symbolic.svg \
-          /usr/share/icons/Yaru/scalable/actions/go-previous-symbolic.svg
-ln -snf /usr/share/icons/Adwaita/symbolic/actions/go-next-symbolic.svg \
-          /usr/share/icons/Yaru/scalable/actions/go-next-symbolic.svg
-gtk-update-icon-cache /usr/share/icons/Yaru &>/dev/null || true
-
-# Seed Chromium's first run: follow system appearance ("device") instead of dark,
-# and skip the terms-of-service dialog Chromium 151 turned on by default.
-# Fedora fork: Fedora's Chromium reads its initial preferences from
-# /etc/chromium/master_preferences (Arch: /usr/lib/chromium/initial_preferences).
-mkdir -p /etc/chromium
-echo '{"distribution":{"require_eula":false},"browser":{"theme":{"color_scheme":0,"color_scheme2":0}}}' > \
-  /etc/chromium/master_preferences
+# Seed the first run of Chrome and Chromium: follow system appearance ("device")
+# instead of dark, and skip the terms-of-service dialog Chromium 151 turned on by
+# default. Each reads initial_preferences from beside its own binary.
+# Fedora fork: Chrome's vendor RPM installs to /opt/google/chrome as on Arch and
+# ships no preferences file there. Fedora's Chromium reads its initial
+# preferences from /etc/chromium/master_preferences (Arch:
+# /usr/lib/chromium/initial_preferences).
+for prefs_file in /opt/google/chrome/initial_preferences /etc/chromium/master_preferences; do
+  mkdir -p "$(dirname "$prefs_file")"
+  echo '{"distribution":{"require_eula":false},"browser":{"theme":{"color_scheme":0,"color_scheme2":0}}}' > \
+    "$prefs_file"
+done

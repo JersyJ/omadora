@@ -1,0 +1,62 @@
+Raise the GPU memory limit through Omadora's GRUB command line.
+
+Upstream writes ttm.pages_limit into a Limine drop-in and rebuilds with
+limine-mkinitcpio; Omadora boots GRUB2, so neither exists and use stopped
+with "Add ttm.pages_limit=... to the kernel command line". The parameter
+goes through omarchy-boot-cmdline instead, under the group Omarchy's own
+omarchy-apply-gpu-memory uses (amd-gpu-memory), and a raise waiting for the
+next boot is read from that group's record. GRUB keeps the command line in
+its boot entries, not in a boot image, so nothing is rebuilt. Omadora only.
+
+--- a/agent_local.py
++++ b/agent_local.py
+@@ -66,30 +66,17 @@
+ # The same drop-in Omarchy writes on AMD and Intel machines (omarchy-apply-gpu-memory; before
+ # omacom/omarchy#19765, omarchy-apply-amd-gpu-memory), named from when only AMD got it, so a raise
+ # already waiting is found whichever wrote it.
+-GPU_MEMORY_DROP_IN = "/etc/limine-entry-tool.d/amd-gpu-memory.conf"
++GPU_MEMORY_DROP_IN = "/etc/omadora/cmdline.d/amd-gpu-memory.conf"
+ TTM_PAGES_LIMIT = "/sys/module/ttm/parameters/pages_limit"
+ GPU_TOO_SMALL = "Not enough GPU memory"
+ # What a start reclaims past the model's own need: the kernel keeps its watermarks free.
+ RECLAIM_MARGIN_GIB = 2
+-# Run as root with the drop-in and the page count. A failed rebuild puts the drop-in back as it
+-# was, so the next use rebuilds again rather than finding its value already saved.
++# Run as root with the drop-in and the page count. On Omadora's GRUB the command line is in no
++# boot image: omarchy-boot-cmdline puts the parameter on every kernel's entry and records the
++# group in the file above, only once grubby succeeded.
+ GPU_MEMORY_SCRIPT = r"""
+-drop_in=$1 pages=$2 previous=
+-if [[ -f $drop_in ]]; then
+-  previous=$(<"$drop_in")
+-fi
+-# A drop-in that can't be written stops here, before a rebuild that would succeed without it.
+-mkdir -p "${drop_in%/*}" && printf 'KERNEL_CMDLINE[default]+=" ttm.pages_limit=%s"\n' "$pages" > "$drop_in" || exit 1
+-# limine-mkinitcpio reports a kernel it could not rebuild and still exits 0.
+-if ! log=$(limine-mkinitcpio 2>&1) || grep -q 'mkinitcpio failed for kernel' <<<"$log"; then
+-  printf '%s\n' "$log" >&2
+-  if [[ -n $previous ]]; then
+-    printf '%s\n' "$previous" > "$drop_in"
+-  else
+-    rm -f "$drop_in"
+-  fi
+-  exit 1
+-fi
++pages=$2 group=${1##*/}
++exec /usr/bin/omarchy-boot-cmdline set "${group%.conf}" "ttm.pages_limit=$pages"
+ """
+ RAM_CLASSES = (32, 64, 96, 128, 192, 256, 512)
+ STANDARD_INPUTS = ("model", "draft", "text_encoder", "vae", "audio_vae", "lora", "ctx", "alias", "key", "temperature", "top_p", "top_k")
+@@ -393,10 +380,10 @@
+     raise LocalError(f"The kernel already lets the GPU map {gib(pages * os.sysconf('SC_PAGE_SIZE')):.1f} GiB, but it addresses {gpu['memory_gib']:.1f}{hint}")
+   if pending_pages_limit() >= pages:
+     return
+-  if not shutil.which("limine-mkinitcpio"):
++  if not os.access("/usr/bin/omarchy-boot-cmdline", os.X_OK):
+     raise LocalError(f"The model needs {variant['peak_gpu_gib']:g} GiB of GPU-addressable memory and the kernel lets this GPU map {gpu['memory_gib']:.1f}. "
+                      f"Add ttm.pages_limit={pages} to the kernel command line and reboot.")
+-  say(f"Raising the GPU memory limit to {gib(pages * os.sysconf('SC_PAGE_SIZE')):.0f} GiB from the next boot, which rebuilds the boot image")
++  say(f"Raising the GPU memory limit to {gib(pages * os.sysconf('SC_PAGE_SIZE')):.0f} GiB from the next boot")
+   argv = ["pkexec" if detach else "sudo", "/usr/bin/bash", "-c", GPU_MEMORY_SCRIPT, "omarchy-local-ai", GPU_MEMORY_DROP_IN, str(pages)]
+   status = subprocess.run(argv).returncode
+   if detach and status == 126:

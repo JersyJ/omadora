@@ -1,15 +1,15 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/claude-desktop (2.31226.1-1): Anthropic's
+# Mirrors omacom/omarchy-pkgs pkgbuilds/claude-desktop (6.28899.6-1): Anthropic's
 # own Debian package (the Linux beta ships only through it), repacked with
 # Omarchy's launcher.
 
-%global pkgs_commit e499d021c69d27e0750f77f9af7cd68534c8016f
+%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
 %global debug_package %{nil}
 %global __strip /bin/true
 %global __brp_check_rpaths %{nil}
 %global _build_id_links none
 
 Name:           claude-desktop
-Version:        2.31226.1
+Version:        6.28899.6
 Release:        1%{?dist}
 Summary:        Official Claude desktop app with Claude Code
 License:        LicenseRef-proprietary
@@ -66,12 +66,9 @@ cp -a usr %{buildroot}/
 rm -f %{buildroot}%{_bindir}/claude-desktop
 install -m 0755 "%{SOURCE1}" %{buildroot}%{_bindir}/claude-desktop
 install -D -m 0644 usr/share/doc/claude-desktop/copyright %{buildroot}%{_licensedir}/%{name}/copyright
-# Cowork probes Debian's paths for its virtual machine stack. Fedora's
-# virtiofsd already lives at /usr/libexec/virtiofsd; point the firmware paths
-# at Fedora's OVMF. The links dangle until edk2-ovmf is installed.
-install -d %{buildroot}%{_datadir}/edk2
-ln -s ovmf/OVMF_CODE.fd %{buildroot}%{_datadir}/edk2/OVMF_CODE_4M.fd
-ln -s ovmf/OVMF_VARS.fd %{buildroot}%{_datadir}/edk2/OVMF_VARS_4M.fd
+# Cowork probes /usr/share/OVMF/OVMF_CODE{_4M,}.fd (VARS beside it) and
+# /usr/libexec/virtiofsd. Fedora's edk2-ovmf and virtiofsd ship those paths, so
+# unlike Arch this package needs no links.
 # Chromium's sandbox helper stays setuid root, as in Anthropic's package.
 chmod 4755 %{buildroot}%{_prefix}/lib/claude-desktop/chrome-sandbox
 # Debian package-policy files.
@@ -83,9 +80,12 @@ rm -rf %{buildroot}%{_docdir} %{buildroot}%{_datadir}/lintian
 %{_prefix}/lib/claude-desktop
 %{_datadir}/applications/com.anthropic.Claude.desktop
 %{_datadir}/icons/hicolor/*/apps/*
-%{_datadir}/edk2/OVMF_CODE_4M.fd
-%{_datadir}/edk2/OVMF_VARS_4M.fd
+%{_datadir}/pixmaps/claude-desktop.png
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 6.28899.6-1
+- Update to 6.28899.6-1, mirroring omarchy-pkgs.
+- Package the new pixmap icon; drop the /usr/share/edk2 links the app never probes.
+
 * Tue Oct 13 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2.31226.1-1
 - Package for Omadora, mirroring omarchy-pkgs.

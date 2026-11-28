@@ -7,5 +7,5 @@
 # omadora-repos ships (and Fedora's and RPM Fusion's), so a key that changed
 # since the last update is in place before dnf needs it; dnf5-automatic runs
 # the same script before every unattended update.
-echo -e "\e[32m\nUpdate package signing keys\e[0m"
+echo -e "\e[32m\n$(omarchy-i18n update.signingKeys)\e[0m"
 sudo /usr/libexec/omadora-repos/import-keys

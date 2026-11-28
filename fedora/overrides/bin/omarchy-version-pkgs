@@ -5,4 +5,9 @@
 # Fedora fork: the newest install time in the RPM database (dnf has no
 # pacman.log). Every upgraded package is reinstalled, so this is when the last
 # transaction ran.
-date -d "@$(rpm -qa --queryformat '%{INSTALLTIME}\n' | sort -n | tail -1)" "+%A, %B %d %Y at %H:%M"
+upgraded=$(rpm -qa --queryformat '%{INSTALLTIME}\n' | sort -n | tail -1)
+locale=$(omarchy-language locale)
+
+omarchy-i18n about.updatedAt \
+  "$(LC_TIME=$locale date -d "@$upgraded" +"%A %d %B %Y")" \
+  "$(date -d "@$upgraded" +"%H:%M")"

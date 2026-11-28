@@ -5,7 +5,6 @@
 # (upstream-skipped.txt).
 
 # Firewall: firewalld replaces ufw (DECISIONS.md); these assert ufw commands.
-test/shell.d/firewall-config-test.sh                  ufw rules in install/config/firewall.sh
 test/shell.d/setup-security-sshd-test.sh              ufw limit rule for SSH
 test/shell.d/remove-security-sshd-firewall-test.sh    ufw rule removal for SSH
 
@@ -13,65 +12,60 @@ test/shell.d/remove-security-sshd-firewall-test.sh    ufw rule removal for SSH
 test/shell.d/pkg-drop-test.sh                         stubs pacman -Rns
 test/shell.d/command-operand-boundaries-test.sh       stubs pacman -Q behind omarchy-pkg-present
 test/shell.d/fingerprint-package-test.sh              expects pacman to install libfprint-git
-test/shell.d/fingerprint-driver-migration-test.sh     expects pacman to swap libfprint for libfprint-git
-test/shell.d/locate-test.sh                           runs the AUR picker, which is the dnf picker here and reaches the host's own Omarchy
 test/shell.d/pacman-templates-test.sh                 default/pacman is excluded
 test/shell.d/channel-test.sh                          pacman channels; Fedora channels arrive with the update pipeline (Phase 3)
-test/shell.d/channel-sudo-boundary-test.sh            pacman channels (Phase 3)
 
 # Boot: GRUB and dracut replace Limine and mkinitcpio.
-test/shell.d/limine-defaults-test.sh                  default/limine is excluded
 test/shell.d/mkinitcpio-hooks-test.sh                 etc/mkinitcpio.conf.d is excluded
 test/shell.d/hyprland-keyboard-layout-test.sh         reads etc/mkinitcpio.conf.d, which is excluded
-test/shell.d/settings-runtime-profile-test.sh         the profile lists default/limine, which is excluded
 test/shell.d/plymouth-set-test.sh                     expects mkinitcpio; Fedora rebuilds with dracut
 test/shell.d/snapper-test.sh                          Limine's snapshot entries; Omadora boots snapshots through grub-btrfs
-test/shell.d/console-no-ansi-query-migration-test.sh  migration rebuilds the initramfs with mkinitcpio
-test/shell.d/kernel-headers-migration-test.sh         Arch's linux-omarchy kernel headers
-test/shell.d/omarchy-kernel-migration-test.sh         Arch's linux-omarchy kernel
 
 # Update pipeline: dnf replaces pacman (DECISIONS.md, "Update pipeline").
 test/shell.d/update-available-test.sh                 stubs pacman and checkupdates; Omadora asks dnf repoquery
 test/shell.d/update-file-conflict-test.sh             pacman file-conflict takeover; dnf has none (excluded)
 test/shell.d/update-keyring-test.sh                   pacman-key and archlinux-keyring; no keyring step on Fedora
-test/shell.d/update-pacman-test.sh                    omarchy-update-pacman is excluded
 test/cli                                              stops at the sudo metadata of omarchy-refresh-pacman, which is excluded
-test/shell.d/update-pkg-prune-test.sh                 paccache; Omadora runs dnf clean packages
-test/shell.d/version-test.sh                          stubs pacman -Q; Omadora reads the RPM database
 test/shell.d/launcher-remove-test.sh                  pacman -Qqo and -Rns; Omadora uses rpm -qf and dnf remove
 test/shell.d/platform-packages-test.sh                omarchy-reinstall-pkgs and the pacman channel commands; Omadora has one channel
 test/shell.d/update-boot-verify-test.sh               pacman and Limine update steps
 test/shell.d/update-disk-space-test.sh                pacman cache and Limine
 test/shell.d/update-hook-security-test.sh             ALPM hooks are excluded
 test/shell.d/update-lock-test.sh                      pacman database lock
-test/shell.d/update-orphan-test.sh                    pacman orphans
-test/shell.d/update-pacman-guard-test.sh              omarchy-update-pacman-guard is excluded
-test/shell.d/update-restart-kernel-test.sh            pacman -Qo kernel ownership (patch 0007 compares the newest installed kernel-core)
-test/shell.d/update-restart-phases-test.sh            pacman -Qo
 test/shell.d/update-sequence-test.sh                  pacman update sequence
-test/shell.d/update-user-path-test.sh                 pacman update sequence
 test/shell.d/snapshot-create-test.sh                  reads omarchy-upgrade-to-quattro, which is excluded
 
 # Excluded Arch-only files the tests read or copy.
 test/shell.d/upgrade-to-quattro-test.sh               omarchy-upgrade-to-quattro is excluded
-test/shell.d/systemd-test.sh                          reads omarchy-upgrade-to-quattro
-test/shell.d/video-background-test.sh                 reads omarchy-upgrade-to-quattro
 test/shell.d/hyprland-default-config-test.sh          runs omarchy-upgrade-to-quattro
 test/shell.d/security-entrypoint-symlink-test.sh      copies default/pacman, which is excluded
 test/shell.d/security-source-root-test.sh             copies default/pacman, which is excluded
 test/shell.d/passwordless-sudo-indicator-test.sh      copies the ALPM revoke hook (an RPM scriptlet here)
 test/shell.d/nopasswd-sudo-expiry-test.sh             copies the ALPM revoke hook (an RPM scriptlet here)
 test/shell.d/passwordless-grant-lifecycle-test.sh     copies the ALPM revoke hook (an RPM scriptlet here)
-test/shell.d/cups-hardening-test.sh                   etc/cups/cups-files.conf is excluded (Arch's cups user 209)
 
 # Install and provisioning: Anaconda and the kickstart replace the ISO.
 test/shell.d/locale-setup-test.sh                     locale-gen; Fedora uses langpacks
-test/shell.d/image-deferred-hardware-test.sh          hardware steps differ (install/hardware/all.sh override)
 
 # Menu: the guards answer from Omadora's package layer ($OMARCHY_PATH/fedora/pkg.sh);
 # the test runs them without OMARCHY_PATH and with pacman stubs.
 test/shell.d/menu-guards-test.sh                      package guards read the package map and rpm, not pacman
-test/shell.d/menu-guards-parallel-test.sh             the same guards, batched; they source Omadora's package layer from OMARCHY_PATH
+test/shell.d/agent-account-test.sh                   expects pkexec of omarchy-pkg-add-curated or pacman for a missing agent CLI; Omadora pkexecs omarchy-pkg-add (dnf through the map), or fails a todo name before any prompt
+test/shell.d/local-models-test.sh                    expects pkexec to run pacman; a detached setup runs omarchy-pkg-add (dnf) under pkexec
+test/shell.d/browser-policy-dir-test.sh              greps the helper for /opt/zen-browser/distribution; patch 0011 uses Fedora's /usr/lib64/firefox and Zen's /etc/zen/policies
+test/shell.d/default-apps-test.sh                    expects Firefox and Zen policies in /usr/lib/firefox and /opt/zen-browser; patch 0011 uses /usr/lib64/firefox and /etc/zen/policies
+test/shell.d/boot-rebuild-test.sh                    mkinitcpio and omarchy-boot-sync on systemd-boot; Omadora's rebuild runs dracut
+test/shell.d/keyboard-toprow-test.sh                 drives the real rebuild on a Limine fixture; Omadora's rebuild runs dracut
+test/shell.d/hibernation-setup-test.sh               drives the real rebuild on a Limine fixture; Omadora's rebuild runs dracut (setup stops early on GRUB)
+test/shell.d/locale-sudoers-test.sh                  stubs localedef and locale.gen; Fedora installs a glibc langpack (overrides/bin/omarchy-locale-generate)
+test/shell.d/i18n-test.sh                            stubs localedef and locale.gen for the language switch; Fedora installs a glibc langpack, which the unprivileged test cannot
+test/shell.d/network-captive-portal-test.sh          expects ping.omacom.io; patch 0020 opens Fedora's connectivity URL
+test/shell.d/boot-cmdline-test.sh                    Limine and systemd-boot drop-ins; Omadora's omarchy-boot-cmdline uses grubby
+test/shell.d/camera-tuning-test.sh                   syntax-checks migration 1795705800, which Omadora skips (Anduril BlueChip, aarch64), so the Fedora tree leaves it out
+test/shell.d/dgx-spark-boot-test.sh                  copies etc/limine-entry-tool.d drop-ins, which the Fedora build excludes (GRUB)
+test/shell.d/mkinitcpio-compression-test.sh          reads etc/mkinitcpio.conf.d, which the Fedora build excludes (dracut)
+test/shell.d/mkinitcpio-vconsole-test.sh             reads etc/mkinitcpio.conf.d, which the Fedora build excludes (dracut)
+test/shell.d/region-refresh-boundary-test.sh         reads bin/omarchy-update-pacman, which the Fedora build excludes (dnf)
 
 # Flaky upstream tests: they fail at random on Arch too. Fixes come with syncs.
 test/shell.d/system-sleep-ownership-migration-test.sh  flaky: picks the first of several keyboard-backlight quarantine backups (random mktemp names), so it fails about one run in three

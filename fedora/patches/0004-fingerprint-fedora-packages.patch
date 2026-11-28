@@ -1,19 +1,30 @@
 Fedora fork: install the fingerprint packages through the package map instead
-of pacman.
+of pacman, and ask rpm who owns libfprint (the TOD guard) instead of pacman.
 
---- a/bin/omarchy-setup-security-fingerprint	2026-10-12 18:12:59.949841551 +0200
-+++ b/bin/omarchy-setup-security-fingerprint	2026-10-12 18:12:59.958233696 +0200
-@@ -68,9 +68,12 @@
- # needs a pin bump in omarchy-pkgs. It conflicts with stock libfprint, and
- # --noconfirm answers that prompt with N; --ask 4 accepts the replacement in
- # one transaction, so a failed install leaves the existing driver in place.
+--- a/bin/omarchy-setup-security-fingerprint	2026-11-28 18:20:37.234107770 +0100
++++ b/bin/omarchy-setup-security-fingerprint	2026-11-28 18:20:37.253786785 +0100
+@@ -121,15 +121,22 @@
+ # — a libfprint fork plus a vendor blob — and that fork provides libfprint too,
+ # so this would remove the only driver they have without asking. Check who owns
+ # the library: the TOD packages are named differently per vendor.
+-libfprint_owner=$(pacman -Qqo /usr/lib/libfprint-2.so.2 2>/dev/null || true)
++# Fedora fork: rpm owns the query, for the library in Fedora's /usr/lib64. It
++# reports an unowned file on stdout, so a failed query counts as no owner. dnf
++# never erases without --allowerasing, so here the TOD guard keeps a file
++# conflict from failing the install rather than a driver from being removed.
++libfprint_owner=$(rpm -qf --queryformat '%{NAME}\n' /usr/lib64/libfprint-2.so.2 2>/dev/null) || libfprint_owner=
+ if [[ -n $libfprint_owner && $libfprint_owner != "libfprint" && $libfprint_owner != "libfprint-git" ]]; then
+   echo -e "\e[33mlibfprint is provided by $libfprint_owner; keeping it and skipping libfprint-git.\e[0m"
+   packages=(fprintd usbutils)
+ fi
+ 
 +# Fedora fork: Omadora's package map installs Fedora's libfprint for
 +# libfprint-git (the ZBook's Elan reader is in its elanmoc table), and fprintd
 +# with fprintd-pam, the package that carries pam_fprintd.so on Fedora.
- if omarchy-pkg-missing libfprint-git fprintd usbutils; then
+ if omarchy-pkg-missing "${packages[@]}"; then
    echo "Installing required packages..."
--  sudo pacman -S --needed --noconfirm --ask 4 -- libfprint-git fprintd usbutils
-+  omarchy-pkg-add libfprint-git fprintd usbutils
+-  sudo pacman -S --needed --noconfirm --ask 4 -- "${packages[@]}"
++  omarchy-pkg-add "${packages[@]}"
  fi
  
  # Enroll first fingerprint

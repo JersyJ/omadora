@@ -5,7 +5,7 @@
 %global debug_package %{nil}
 
 Name:           starship
-Version:        1.26.0
+Version:        1.27.0
 Release:        1%{?dist}
 Summary:        Minimal, fast and customizable prompt for any shell
 License:        ISC
@@ -39,5 +39,9 @@ install -D -m 0755 target/release/starship %{buildroot}%{_bindir}/starship
 %{_bindir}/starship
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.27.0-1
+- Update to 1.27.0: git module no longer runs sensitive git commands in
+  untrusted repositories, bounded file reads, new Jujutsu modules.
+
 * Mon Oct 12 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.26.0-1
 - Package for Omadora.

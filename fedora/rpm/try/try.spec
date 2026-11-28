@@ -1,9 +1,9 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/tobi-try (1.10.1-2).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/tobi-try (1.10.1-3).
 # Based on kamm3r/omadora-pkg (MIT).
 
 Name:           try
 Version:        1.10.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Fresh directories for every development experiment
 License:        MIT
 URL:            https://github.com/tobi/try
@@ -35,6 +35,9 @@ ln -s ../share/%{name}/try.rb %{buildroot}%{_bindir}/try
 %{_datadir}/%{name}
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.10.1-3
+- Follow omarchy-pkgs' 1.10.1-3 rebuild (fast release ring only; no package change).
+
 * Mon Oct 12 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.10.1-2
 - Package for Omadora, based on kamm3r/omadora-pkg.
 

@@ -1,0 +1,123 @@
+#!/bin/bash
+
+# omarchy:summary=Install packages, through polkit for the apps Omarchy curates
+# omarchy:args=<packages...>
+# omarchy:hidden=true
+
+# Fedora fork: installs go through Omadora's package map and dnf
+# (omarchy-pkg-add and $OMARCHY_PATH/fedora/pkg.sh), not Arch's package
+# manager. Without a terminal, pkexec runs /usr/bin/omarchy-pkg-add, so one
+# admin prompt covers the repository file and the dnf transaction.
+#
+# Fedora fork: most curated apps are mise tools on Omadora (the coding agents,
+# most CLI tools). mise installs into the caller's home, so those install here
+# as the user, ask for nothing, and the root half refuses them.
+#
+# Fedora fork: the omarchy RPM ships the policy below with every action set to
+# auth_admin_keep instead of upstream's passwordless active session: on company
+# laptops installing software as root takes the admin password. polkit keeps
+# an answer five minutes for the same app and the same caller only, so each
+# app this sends through pkexec asks once.
+#
+# The coding agents, the Install > CLI tools, gh, and the AI desktop apps are
+# packages from Omarchy's own signed repository, picked from a menu by name.
+# Each has a polkit action of its own in the policy below, which names the app
+# when it asks: "Authorize to install Claude Code". That policy is also the
+# list: run as root through pkexec, this installs only a package one of its
+# actions names, so a caller can name one, never choose one. The policy is
+# root-owned and installed by the omarchy package. Packages not in it go
+# through omarchy-pkg-add and its sudo, as anything else does.
+#
+# Unlike most of Omarchy, a terminal doesn't get sudo here: pkexec asks in the
+# terminal whenever the action wants a password, and the prompt names the app.
+
+policy=/usr/share/polkit-1/actions/org.omarchy.pkg-add-curated.policy
+
+# Fedora: also the check on every name pkexec passes to omarchy-pkg-add, which
+# has no `--` to keep a name from reaching dnf as an option.
+valid() {
+  [[ $1 =~ ^[a-z0-9][a-z0-9+._-]*$ ]]
+}
+
+curated() {
+  valid "$1" &&
+    /usr/bin/grep -qF "<annotate key=\"org.freedesktop.policykit.exec.argv1\">$1</annotate>" "$policy" 2>/dev/null
+}
+
+if (( EUID == 0 )); then
+  # The privileged half, reached through pkexec with one package.
+  if (( $# != 1 )) || ! curated "$1"; then
+    echo "omarchy-pkg-add-curated: '${1:-}' is not one of Omarchy's curated apps" >&2
+    exit 1
+  fi
+  # Fedora: pkexec clears the environment, so this and omarchy-pkg-add read
+  # the installed package map.
+  source /usr/share/omarchy/fedora/pkg.sh
+  sources=$(omadora_pkg_resolve "$1" | cut -f1)
+  # Fedora: a mise tool would install into root's home, not the caller's.
+  if [[ $'\n'$sources == *$'\nmise:'* ]]; then
+    echo "omarchy-pkg-add-curated: '$1' installs with mise as the user, not as root" >&2
+    exit 1
+  fi
+  exec /usr/bin/omarchy-pkg-add "$1"
+fi
+
+if (( $# == 0 )); then
+  echo "Usage: omarchy-pkg-add-curated <packages...>" >&2
+  exit 1
+fi
+
+# Fedora: omadora_pkg_resolve says where each name comes from.
+source "${OMARCHY_PATH:-/usr/share/omarchy}/fedora/pkg.sh"
+
+mised=()
+curated_packages=()
+others=()
+for package in "$@"; do
+  if ! valid "$package"; then
+    echo "omarchy-pkg-add-curated: '$package' is not a package name" >&2
+    exit 1
+  fi
+  sources=$(omadora_pkg_resolve "$package" | cut -f1)
+
+  if omarchy-pkg-present "$package"; then
+    continue
+  # Fedora: a name not packaged for Omadora yet fails here, with
+  # omarchy-pkg-add's message, before anything asks for a password.
+  elif [[ $'\n'$sources$'\n' == *$'\ntodo\n'* ]]; then
+    omarchy-pkg-add "$package"
+    exit 1
+  # Fedora: a mise tool installs as the user, never through pkexec or sudo.
+  elif [[ $'\n'$sources == *$'\nmise:'* ]]; then
+    mised+=("$package")
+  # A checkout linked before the package that ships the policy has landed has
+  # nothing to match yet, so it installs the way anything else does.
+  elif curated "$package" && [[ -x /usr/bin/omarchy-pkg-add-curated ]]; then
+    curated_packages+=("$package")
+  else
+    others+=("$package")
+  fi
+done
+
+# Fedora: the system packages install first, so pkexec's 126 is what a
+# cancelled prompt returns, whatever mise does after.
+for package in "${curated_packages[@]}"; do
+  pkexec /usr/bin/omarchy-pkg-add-curated "$package" || exit
+  omarchy-pkg-present "$package" || exit 1
+done
+
+if (( ${#others[@]} )); then
+  # With no terminal to ask in, polkit asks instead.
+  if [[ -t 0 ]]; then
+    omarchy-pkg-add "${others[@]}" || exit
+  else
+    # Fedora: omarchy-pkg-add as root does what upstream's pkexec of the
+    # package manager does, through the package map.
+    pkexec /usr/bin/omarchy-pkg-add "${others[@]}" || exit
+    omarchy-pkg-present "${others[@]}" || exit 1
+  fi
+fi
+
+if (( ${#mised[@]} )); then
+  omarchy-pkg-add "${mised[@]}"
+fi

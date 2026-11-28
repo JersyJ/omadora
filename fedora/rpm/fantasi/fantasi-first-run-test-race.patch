@@ -1,0 +1,32 @@
+Wait for the download's line in the first-run test, not for the file.
+
+Models' constructor starts a detached "refresh --quiet" through the same
+fake engine, which appends to the same file. On a busy builder (COPR gives
+two CPUs) the refresh creates the file first, the test reads it before
+"use klein --detach" arrives, and the check fails. Re-read until the line is
+there, as QTRY_VERIFY allows. It belongs upstream; drop it once
+omacom/fantasi takes it.
+
+--- a/tests/fantasi_tests.cpp
++++ b/tests/fantasi_tests.cpp
+@@ -695,12 +695,14 @@
+         // Only an offer downloads, through the engine.
+         models.download("h3");
+         models.download("klein");
+-        QTRY_VERIFY(QFile::exists(dir.path() + "/asked"));
+-        QFile asked(dir.path() + "/asked");
+-        QVERIFY(asked.open(QIODevice::ReadOnly));
+-        const QByteArray said = asked.readAll();
+-        QVERIFY(said.contains("use klein --detach"));
+-        QVERIFY(!said.contains("h3"));
++        // The constructor's detached refresh writes to the same file, so wait
++        // for the download's own line, not just for the file.
++        const auto said = [&] {
++            QFile asked(dir.path() + "/asked");
++            return asked.open(QIODevice::ReadOnly) ? asked.readAll() : QByteArray();
++        };
++        QTRY_VERIFY(said().contains("use klein --detach"));
++        QVERIFY(!said().contains("h3"));
+ 
+         // Its download, then ready: the first run carries on until the first prompt.
+         status({{"klein", QJsonObject{{"kind", "image"}, {"unit", "installing"},

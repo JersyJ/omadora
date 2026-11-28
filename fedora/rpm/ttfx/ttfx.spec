@@ -1,11 +1,11 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/ttfx (0.5.0-2).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/ttfx (0.5.1-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 
 Name:           ttfx
-Version:        0.5.0
-Release:        2%{?dist}
+Version:        0.5.1
+Release:        1%{?dist}
 Summary:        Terminal text effects as a Rust binary
 License:        MIT
 URL:            https://github.com/omacom/ttfx
@@ -39,6 +39,9 @@ target/release/ttfx --print-completion zsh >%{buildroot}%{_datadir}/zsh/site-fun
 %{_datadir}/zsh/site-functions/_ttfx
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.5.1-1
+- Update to 0.5.1 (omarchy-pkgs 78b5ca75).
+
 * Mon Oct 12 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.5.0-2
 - Package for Omadora, based on kamm3r/omadora-pkg.
 

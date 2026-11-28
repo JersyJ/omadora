@@ -1,0 +1,30 @@
+Relabel a model's file set for containers when the unit mounts it.
+
+Fedora runs SELinux enforcing. The file set lives under ~/.local/share
+(data_home_t), which container_t may not read, so every model fails to load
+its weights. The z option has Podman label the mount container_file_t, shared
+between containers, before the container starts; on a host without SELinux
+Podman ignores it. The files are hard links to the blob store, so the blobs
+get the same label and stay readable by the user. Paired (DGX Spark) rank
+folders are left as they are: that hardware is outside Omadora's support.
+
+--- a/agent_local.py
++++ b/agent_local.py
+@@ -1909,7 +1909,7 @@
+     # loopback only, on the model's own port.
+     lines += [
+       "Network=host",
+-      f"Volume=%h/.local/share/omarchy/agent-local/models/{rid}/{fileset}:/models:ro",
++      f"Volume=%h/.local/share/omarchy/agent-local/models/{rid}/{fileset}:/models:ro,z",
+       "Volume=" + rank_mount(runtime, f"%h/.local/share/omarchy/agent-local/models/{rid}/{rank_folder(fileset, 0, runtime)}"),
+       f"EnvironmentFile=%h/.local/state/omarchy/agent-local/pair/{rid}.env",
+       "Ulimit=stack=67108864:67108864",
+@@ -1920,7 +1920,7 @@
+     lines += [
+       f"Network={NETWORK_UNIT}",
+       f"PublishPort=127.0.0.1:{port}:{runtime['port']}",
+-      f"Volume=%h/.local/share/omarchy/agent-local/models/{rid}/{fileset}:/models:ro",
++      f"Volume=%h/.local/share/omarchy/agent-local/models/{rid}/{fileset}:/models:ro,z",
+     ]
+   lines.append(f"Secret={SECRET},type=env,target={KEY_ENV}")
+   if "env" in key_mapping:

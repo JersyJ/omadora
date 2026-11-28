@@ -5,7 +5,7 @@
 # "uwsm").
 
 Name:           uwsm
-Version:        0.27.0
+Version:        0.27.2
 Release:        1%{?dist}
 Summary:        Standalone Wayland session manager built on systemd
 License:        MIT
@@ -69,6 +69,10 @@ wait-tray helper scripts.
 %{_mandir}/man3/*
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.27.2-1
+- Update to 0.27.2: uwsm stop uses job mode replace (UWSM_STOP_JOB_MODE),
+  uwsm-app no longer leaves a zombie systemctl behind.
+
 * Tue Oct 13 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.27.0-1
 - Package for Omadora, mirroring Arch's build options (uwsm-app, uuctl, fumon,
   wait-tray).

@@ -60,6 +60,9 @@ Requires:       snapper
 Requires:       libdnf5-plugin-actions
 Requires:       dnf5-plugin-automatic
 Requires:       grub-btrfs
+# Upstream's connectivity drop-in (ping.omacom.io) is excluded; NetworkManager
+# probes Fedora's endpoint instead, which the network panel opens (patch 0020)
+Requires:       NetworkManager-config-connectivity-fedora
 Requires(pre):  coreutils
 Requires(post): systemd
 Requires(post): coreutils
@@ -104,16 +107,47 @@ install -D -m 0644 default/xdg-terminal-exec/hyprland-xdg-terminals.list %{build
 # desktop-specific list in the same directory takes precedence over it in the
 # Hyprland session (XDG_CURRENT_DESKTOP=Hyprland) and leaves other desktops alone.
 install -D -m 0644 default/applications/mimeapps.list %{buildroot}%{_datadir}/applications/hyprland-mimeapps.list
-for unit in bt-agent omarchy-sleep-lock omarchy-recover-internal-monitor omarchy-migrate-notify \
-            omarchy-tailscale-receive omarchy-fcitx5 omarchy-crash-watch \
-            omarchy-brightness-keyboard-auto omarchy-usb-authorization omarchy-thunderbolt-authorization; do
-  [[ -f default/systemd/user/$unit.service ]] || continue
-  install -D -m 0644 "default/systemd/user/$unit.service" %{buildroot}%{_userunitdir}/"$unit.service"
+# First-run enables omarchy-boot-notify.service and omarchy-clock-resync.timer,
+# and a migration the timer, so they ship wherever the source has them. Without
+# a boot store (Fedora boots with GRUB), boot-notify only speaks up when a
+# snapshot is booted.
+for unit in bt-agent.service omarchy-sleep-lock.service omarchy-recover-internal-monitor.service \
+            omarchy-migrate-notify.service omarchy-boot-notify.service omarchy-tailscale-receive.service \
+            omarchy-fcitx5.service omarchy-crash-watch.service omarchy-clock-resync.service omarchy-clock-resync.timer \
+            omarchy-brightness-keyboard-auto.service omarchy-usb-authorization.service omarchy-thunderbolt-authorization.service; do
+  [[ -f default/systemd/user/$unit ]] || continue
+  install -D -m 0644 "default/systemd/user/$unit" %{buildroot}%{_userunitdir}/"$unit"
 done
 ln -sfn omarchy-migrate-notify.service %{buildroot}%{_userunitdir}/omarchy-update-user-notify.service
+# Hold WirePlumber at login until the session can open the cameras
+# (omarchy-hw-wait-camera-access) and SoundWire codecs finish enumerating
+# (omarchy-hw-wait-soundwire), so PipeWire keeps their libcamera and UCM HiFi
+# profiles. Both return at once on hardware without them.
+for dropin in 10-omarchy-camera-access 20-omarchy-soundwire; do
+  install -D -m 0644 "default/systemd/user/wireplumber.service.d/$dropin.conf" \
+    %{buildroot}%{_userunitdir}/wireplumber.service.d/"$dropin.conf"
+done
 install -D -m 0644 default/systemd/user/app.slice.d/10-oomd.conf %{buildroot}%{_userunitdir}/app.slice.d/10-oomd.conf
 install -D -m 0644 default/systemd/zram-generator.conf.d/90-omarchy.conf %{buildroot}%{_prefix}/lib/systemd/zram-generator.conf.d/90-omarchy.conf
 install -D -m 0644 default/systemd/system/plocate-updatedb.service.d/10-omarchy.conf %{buildroot}%{_unitdir}/plocate-updatedb.service.d/10-omarchy.conf
+# Omarchy's time servers for systemd-timesyncd. Fedora keeps time with chronyd,
+# so this applies only where timesyncd runs instead.
+install -D -m 0644 default/systemd/timesyncd.conf.d/10-omarchy.conf %{buildroot}%{_prefix}/lib/systemd/timesyncd.conf.d/10-omarchy.conf
+# Not shipped from the PKGBUILD's list:
+# - omarchy-boot-sync.service and omarchy-boot-confirm.service publish boot
+#   images and confirm omarchy-boot-switch's move to systemd-boot. Fedora boots
+#   with GRUB and never has their /var/lib/omarchy/boot/state.
+# - The mkinitcpio hooks in default/initcpio (snapshot overlay, systemd-boot
+#   restore) and the ALPM hook that rebuilds images when they change: dracut
+#   builds Fedora's initramfs, and grub-btrfs boots the snapshots.
+# - The NvPCR drop-ins, which accept exit status 1 from systemd 262's TPM2
+#   setup units because Omarchy's UKIs embed no signed PCR policy. The units
+#   run only on a measured UKI boot (ConditionSecurity=measured-os); Fedora
+#   boots a kernel and initramfs through GRUB, so they never start.
+# - The ALSA UCM profiles in default/alsa/ucm2, for sound cards alsa-ucm has
+#   none for yet (N1x, Snapdragon, ZBook Ultra G3a); the ZBook 8 G2i has none
+#   of these cards. Once alsa-ucm ships the same paths, they conflict with its
+#   files and stop every dnf upgrade.
 
 # applications/** for the resync and install commands.
 install -d "$share/applications"

@@ -1,24 +1,33 @@
 Fedora fork: wait for a running dnf or rpm process instead of pacman's lock
-file before running migrations.
+file before running migrations. The waiting and deferred messages still come
+from upstream's i18n catalog; only the package manager's name in them is
+replaced with dnf, so every language keeps its translation.
 
 --- a/bin/omarchy-migrate
 +++ b/bin/omarchy-migrate
-@@ -65,18 +65,21 @@
+@@ -65,18 +65,28 @@
    fi
  fi
  
+-wait_for_pacman_transaction() {
+-  local lock_file=/var/lib/pacman/db.lck
 +# Fedora: dnf (or rpm itself) running is the transaction to wait for.
 +package_transaction_running() {
 +  pgrep -x 'dnf5|dnf|rpm' >/dev/null
 +}
-+
- wait_for_pacman_transaction() {
--  local lock_file=/var/lib/pacman/db.lck
--
+ 
 -  [[ -e $lock_file ]] || return 0
--  echo "Waiting for pacman transaction to finish before running Omarchy migrations..."
+-  echo "$(omarchy-i18n update.migrationsWaiting)"
++# Fedora: the catalog strings name the Arch package manager; say dnf instead.
++transaction_message() {
++  local message
++  message=$(omarchy-i18n "$1") || true
++  echo "${message//[Pp]acman/dnf}"
++}
++
++wait_for_pacman_transaction() {
 +  package_transaction_running || return 0
-+  echo "Waiting for dnf transaction to finish before running Omarchy migrations..."
++  transaction_message update.migrationsWaiting
  
    for _ in {1..900}; do
 -    [[ -e $lock_file ]] || return 0
@@ -26,8 +35,8 @@ file before running migrations.
      sleep 1
    done
  
--  echo "Pacman transaction is still running; Omarchy migrations will retry on next login."
-+  echo "dnf transaction is still running; Omarchy migrations will retry on next login."
+-  echo "$(omarchy-i18n update.migrationsDeferred)"
++  transaction_message update.migrationsDeferred
    exit 0
  }
  

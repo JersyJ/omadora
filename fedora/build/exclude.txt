@@ -17,3 +17,9 @@ bin/omarchy-update-pacman          # pacman wrapper; omarchy-update-system-pkgs 
 bin/omarchy-update-system-pkgs-when-conflicted  # pacman file-conflict takeover; dnf has no such step
 bin/omarchy-dev-pkg-test           # builds and installs a dev PKGBUILD with makepkg and pacman
 config/omarchy/hooks/pre-refresh-pacman.d     # sample hook for omarchy-refresh-pacman
+etc/systemd/system/omarchy-shutdown-ramfs.timer  # starts mkinitcpio's shutdown-ramfs generation; Fedora's dracut-shutdown.service restores the initramfs itself
+etc/systemd/system/ufw.service    # ufw unit override; Omadora's firewall is firewalld (DECISIONS.md)
+etc/tmpfiles.d/linux-modules-cleanup.conf  # Arch's kernel-modules-hook; dnf keeps and removes whole kernels
+default/boot/pacman               # mkinitcpio pacman hooks for the systemd-boot backend; Fedora boots GRUB2 with dracut
+default/initcpio                  # mkinitcpio hooks; Fedora builds its initramfs with dracut
+etc/NetworkManager/conf.d/omarchy-connectivity.conf  # probes ping.omacom.io; Omadora keeps Fedora's connectivity check (NetworkManager-config-connectivity-fedora, patch 0020)

@@ -50,7 +50,7 @@ is_local() {
     fedora/tests/vm-* | fedora/tests/acceptance-expected-failures.txt | fedora/tests/repos-check.sh) return 0 ;;
     fedora/bin/usb-image | fedora/lib/usb-image-esp.py | fedora/bin/probe-hardware) return 0 ;;
     fedora/bin/copr-build-changed | fedora/bin/copr-build-core | fedora/bin/recipe-status | fedora/bin/bump-pkgs-commit) return 0 ;;
-    .github/workflows/fedora-sync.yml | .github/workflows/fedora-repos-check.yml) return 0 ;;
+    .github/workflows/fedora-sync.yml | .github/workflows/fedora-repos-check.yml | .github/workflows/fedora-titlebars.yml) return 0 ;;
   esac
   return 1
 }

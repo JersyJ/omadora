@@ -11,6 +11,7 @@ install	ship	install, hardware and user setup scripts
 migrations	ship	per-user migrations
 shell	ship	Quickshell desktop
 themes	ship	theme bundles
+icons	ship	app icon sets (omarchy-icons-*)
 version	ship	replaced by fedora/build/assemble
 icon.png	ship	branding
 icon.txt	ship	branding
@@ -29,3 +30,7 @@ docs	repo-only	internal reference docs
 manual	repo-only	end-user manual (published by upstream)
 plans	repo-only	design notes (quattro)
 test	repo-only	upstream test suites
+oligarchy-tests	repo-only	upstream QEMU system tests
+.oligarchyrc	repo-only	oligarchy test runner config
+.greptile	repo-only	upstream code review bot config
+scripts	repo-only	developer scripts (i18n sync)

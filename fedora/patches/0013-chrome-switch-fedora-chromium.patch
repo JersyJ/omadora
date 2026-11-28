@@ -1,0 +1,24 @@
+Fedora fork: close Chromium by its Fedora process name. Fedora runs Chromium
+as /usr/lib64/chromium-browser/chromium-browser, and the kernel truncates a
+process name (comm) to 15 characters, so every Chromium process is named
+chromium-browse. `pkill -x chromium` matches none of them, which left Chromium
+running with its session unsaved while Chrome launched over it, and
+`pgrep -x chromium-browser` is rejected as longer than 15 characters. The dock
+rename stays: Omadora's Chromium entry is chromium.desktop too.
+
+--- a/bin/omarchy-default-browser-switch-to-chrome	2026-11-28 20:23:01.614681793 +0100
++++ b/bin/omarchy-default-browser-switch-to-chrome	2026-11-28 20:23:01.624732565 +0100
+@@ -34,9 +34,11 @@
+ omarchy-default-browser --install chrome
+ 
+ # SIGTERM is Chromium's own clean shutdown, which saves the session.
+-if pkill -x chromium; then
++# Fedora fork: Fedora's binary is chromium-browser, which the kernel truncates
++# to the 15-character process name chromium-browse.
++if pkill -x chromium-browse; then
+   for _ in {1..50}; do
+-    pgrep -x chromium >/dev/null || break
++    pgrep -x chromium-browse >/dev/null || break
+     sleep 0.2
+   done
+ fi

@@ -5,11 +5,13 @@
 # Nautilus) can block in uninterruptible sleep during freeze, causing suspend
 # to silently fail.
 #
-# Fedora fork: upstream restarts gvfs after wake from a background job here,
-# but systemd-suspend.service is a oneshot unit that kills every process left
-# in its cgroup when it ends, so that job never ran and the FUSE mount stayed
-# gone until the next login. omadora-gvfs-resume.service, which systemd starts
-# once the system has resumed, restores it instead.
+# Fedora fork: this hook keeps only its pre-sleep step. A background job here
+# never ran, because systemd-suspend.service kills every process left in its
+# cgroup when it ends, so omadora-gvfs-resume.service, which systemd starts
+# once the system has resumed, restores the FUSE mount instead. Upstream fixed
+# the same bug in 620fd0c2c: its post step hands the gvfs-daemon restart to a
+# systemd-run timer unit. Our service already restores the mount, so taking
+# that step too would restart gvfs-daemon twice on each resume.
 
 if [[ $1 == "pre" ]]; then
   while IFS=' ' read -r _ mountpoint fstype _; do

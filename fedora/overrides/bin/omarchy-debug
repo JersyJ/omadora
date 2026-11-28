@@ -2,7 +2,7 @@
 
 # omarchy:summary=Print debugging information
 # omarchy:args=[--no-sudo] [--print]
-# omarchy:examples=omarchy debug --print --no-sudo
+# omarchy:examples=omarchy-debug --print --no-sudo
 # omarchy:requires-sudo=true
 
 # Fedora fork: package queries use rpm, and the log is never uploaded to
@@ -29,7 +29,8 @@ while (( $# > 0 )); do
   esac
 done
 
-LOG_FILE="/tmp/omarchy-debug.log"
+LOG_FILE=$(mktemp /tmp/omarchy-debug.XXXXXX.log)
+trap 'rm -f "$LOG_FILE"' EXIT
 
 if [[ $NO_SUDO = "true" ]]; then
   DMESG_OUTPUT="(skipped - --no-sudo flag used)"
@@ -62,6 +63,10 @@ INSTALLED PACKAGES
 =========================================
 $(dnf repoquery --userinstalled --qf '%{name} %{evr} (%{from_repo})\n' 2>/dev/null | sort)
 EOF
+
+if publish=$(mktemp /tmp/omarchy-debug.XXXXXX.log 2>/dev/null); then
+  cp "$LOG_FILE" "$publish" 2>/dev/null && mv -fT "$publish" /tmp/omarchy-debug.log 2>/dev/null || rm -f "$publish"
+fi
 
 if [[ $PRINT_ONLY = "true" ]]; then
   cat "$LOG_FILE"

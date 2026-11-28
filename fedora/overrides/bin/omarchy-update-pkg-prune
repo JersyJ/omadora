@@ -8,6 +8,6 @@ set -e
 # Fedora fork: dnf keeps no package cache by default (keepcache=0), so this
 # only removes what an interrupted transaction left behind. Downgrades come
 # from the repositories or from a snapper snapshot instead.
-echo -e "\e[32m\nPrune package cache\e[0m"
-sudo dnf -q clean packages || echo -e "\e[33mCould not prune the package cache.\e[0m" >&2
+echo -e "\e[32m\n$(omarchy-i18n update.pruneCache)\e[0m"
+sudo dnf -q clean packages || echo -e "\e[33m$(omarchy-i18n update.pruneFailed)\e[0m" >&2
 echo

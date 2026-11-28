@@ -1,11 +1,11 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/disktree-bin (0.11.0-2).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/disktree-bin (0.11.0-3).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 
 Name:           disktree-bin
 Version:        0.11.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Treemap view of disk usage
 License:        MIT
 URL:            https://github.com/tobi/disktree
@@ -40,6 +40,9 @@ chmod 0644 %{buildroot}%{_datadir}/applications/disktree.desktop
 %{_datadir}/icons/hicolor/scalable/apps/disktree.svg
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.11.0-3
+- Rebuild to follow omarchy-pkgs 78b5ca75 (pkgrel 3, no source change).
+
 * Mon Oct 12 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.11.0-2
 - Package for Omadora, based on kamm3r/omadora-pkg.
 

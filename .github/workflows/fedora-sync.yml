@@ -70,4 +70,6 @@ jobs:
             sed 's/\x1b\[[0-9;]*m//g' static.log | tail -n 80
             echo '```'
           } >body.md
-          gh pr create --base main --head "sync/$SHORT" --title "Sync upstream quattro ($SHORT)" --body-file body.md
+          # The fork has an upstream remote, which gh prefers as the base
+          # repository; without --repo it opens the pull request on upstream.
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "sync/$SHORT" --title "Sync upstream quattro ($SHORT)" --body-file body.md

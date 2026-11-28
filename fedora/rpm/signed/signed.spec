@@ -1,17 +1,18 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/signed (0.1.0-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/signed (0.3.2-4).
 # Based on whelanh/omarchy-fedora (MIT).
 
 %global debug_package %{nil}
 
 Name:           signed
-Version:        0.1.0
-Release:        1%{?dist}
+Version:        0.3.2
+Release:        4%{?dist}
 Summary:        Sign PDFs and fill them in with text and dates
 
 License:        MIT
 URL:            https://github.com/omacom/signed
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 
+BuildRequires:  cmake
 BuildRequires:  gcc-c++
 BuildRequires:  make
 BuildRequires:  qt6-qtbase-devel
@@ -24,6 +25,9 @@ Requires:       qt6-qtdeclarative
 Requires:       qt6-qtwayland
 Requires:       poppler-qt6
 Requires:       qpdf
+# The digital seal makes and imports its certificates with certutil and
+# pk12util (Arch's nss carries them; Fedora splits them into nss-tools).
+Requires:       nss-tools
 Requires:       xdg-desktop-portal
 Requires:       hicolor-icon-theme
 Requires:       google-noto-sans-fonts
@@ -37,6 +41,8 @@ the stamped result with qpdf.
 %autosetup
 
 %build
+# bin/build is CMake now. It also builds the test binary, which upstream's
+# PKGBUILD does not run (its checkdepends has no check() to use it).
 ./bin/build
 
 %install
@@ -53,6 +59,9 @@ install -Dm644 README.md %{buildroot}%{_datadir}/doc/%{name}/README.md
 %{_datadir}/applications/signed.desktop
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.3.2-4
+- Update to 0.3.2-4: built with CMake, needs nss-tools for the digital seal.
+
 * Mon Oct 12 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.1.0-1
 - Package for Omadora, based on whelanh/omarchy-fedora.
 

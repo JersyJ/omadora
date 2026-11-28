@@ -1,8 +1,9 @@
 #!/bin/sh
 # Import the signing keys dnf needs for the repositories the base install uses:
 # every key Omadora ships (/etc/pki/rpm-gpg/omadora; Edge's own package
-# rewrites its repository file to point at Microsoft's URL instead), and the
-# local key files Fedora's and RPM Fusion's repositories name. dnf asks before
+# rewrites its repository file to point at Microsoft's URL instead, which
+# omadora-repos stops Chrome's from doing: see README.md), and the local key
+# files Fedora's and RPM Fusion's repositories name. dnf asks before
 # it trusts a repository's key, and dnf5-automatic, which installs the daily
 # security updates, cannot answer, so it would cancel every run until someone
 # ran dnf by hand. Runs before every dnf5-automatic run (a drop-in from

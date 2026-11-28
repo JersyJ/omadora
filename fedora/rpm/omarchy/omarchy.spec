@@ -25,6 +25,8 @@ License:        MIT
 URL:            https://github.com/JersyJ/omadora
 Source0:        omarchy-%{omarchy_version}.tar.gz
 BuildArch:      noarch
+# The check section validates the polkit actions
+BuildRequires:  /usr/bin/xmllint
 
 Requires:       omarchy-settings = %{version}-%{release}
 Requires:       omarchy-security-functions
@@ -54,6 +56,13 @@ Requires:       gum
 Requires:       jq
 Requires:       git
 Requires:       perl-interpreter
+# omarchy-network-speedtest runs its client (/usr/lib/omarchy/speedtest)
+Requires:       omarchy-speedtest
+# The theme intro videos and background stills ship on their own (upstream's
+# tree has no themes/*/backgrounds any more). The minimum versions carry the
+# intros and stills the omarchy migrations stage.
+Requires:       omarchy-themes-intros >= 2026.11.18
+Requires:       omarchy-themes-backgrounds >= 2026.11.25
 # Fedora splits Perl's core modules out of perl-interpreter; Arch's perl has
 # them all. Clipboard history, omarchy-menu-select and omarchy-menu-input build
 # JSON with these, and omarchy-games-retro-install uses the open pragma.
@@ -78,18 +87,22 @@ Requires:       NetworkManager-wifi
 Requires:       NetworkManager-bluetooth
 # Package management (pacman and pacman-contrib on Arch)
 Requires:       dnf5
+# omarchy-pkg-add-curated calls pkexec, which reads the polkit actions this
+# package ships
+Requires:       polkit
 # omarchy-provision-user sets up the user directories with it
 Requires:       xdg-user-dirs
 # System font the UI assumes
 Requires:       ttf-jetbrains-mono-nerd-basic
-# Snapshots (Limine and its hooks on Arch; Fedora boots with GRUB)
+# Snapshots (omarchy-boot on Arch: Limine, its hooks and snapper; Fedora boots
+# with GRUB)
 Requires:       snapper
 
 %description
 The Omarchy runtime: every omarchy command, the install, hardware and
-migration scripts, the themes, the Quickshell desktop shell, and Omadora's
-Fedora package map, installed under /usr/share/omarchy with the commands in
-/usr/bin.
+migration scripts, the themes and icon sets, the Quickshell desktop shell,
+and Omadora's Fedora package map, installed under /usr/share/omarchy with the
+commands in /usr/bin.
 
 %prep
 %setup -q -n omarchy-%{omarchy_version}
@@ -114,7 +127,30 @@ for command in bin/*; do
 done
 
 cp -a install themes migrations shell "$share/"
+# The background stills, intro videos and loops ship from
+# omarchy-themes-backgrounds, omarchy-themes-intros and omarchy-themes-loops
+# into these same directories, so no file belongs to two packages.
+rm -rf "$share"/themes/*/backgrounds
+# Icon sets for the app launcher and dock, picked apart from the theme.
+cp -a icons "$share/"
 install -m 0644 version "$share/version"
+
+# Omarchy's polkit actions, as the PKGBUILD ships them, with one change: each
+# action upstream lets the active session run without a password asks for an
+# administrator's instead, kept for a few minutes (auth_admin_keep). On company
+# laptops installing software as root takes the admin password. The check
+# section fails the build on any passwordless default left, should upstream
+# change the file.
+install -d %{buildroot}%{_datadir}/polkit-1/actions
+for policy in default/polkit/*.policy; do
+  [[ -f $policy ]] || continue
+  sed -E \
+    -e 's#<allow_active>(yes|auth_self|auth_self_keep)</allow_active>#<allow_active>auth_admin_keep</allow_active>#' \
+    -e 's#<allow_(any|inactive)>(yes|auth_self|auth_self_keep)</allow_\1>#<allow_\1>auth_admin</allow_\1>#' \
+    -e 's#^<policyconfig>$#<!-- Omadora: every action asks for an administrator password (auth_admin_keep), unlike upstream, which lets the active session install without one. -->\n&#' \
+    "$policy" >%{buildroot}%{_datadir}/polkit-1/actions/"${policy##*/}"
+  chmod 0644 %{buildroot}%{_datadir}/polkit-1/actions/"${policy##*/}"
+done
 
 # Omadora's runtime data: the Arch-to-Fedora package map the omarchy-pkg-*
 # helpers read, and which commits this build came from.
@@ -130,16 +166,37 @@ for migration in migrations/*.sh; do
   : >%{buildroot}%{_sysconfdir}/skel/.local/state/omarchy/migrations/"$(basename "$migration")"
 done
 
+%check
+# Every default of every shipped action asks for an administrator, or denies.
+for policy in %{buildroot}%{_datadir}/polkit-1/actions/*.policy; do
+  if grep -En '<allow_(any|inactive|active)>' "$policy" | grep -Ev '>(no|auth_admin|auth_admin_keep)</allow_'; then
+    echo "$policy: a polkit default above does not ask for an administrator" >&2
+    exit 1
+  fi
+  actions=$(grep -c '<action ' "$policy")
+  kept=$(grep -c '<allow_active>auth_admin_keep</allow_active>' "$policy")
+  if (( actions != kept )); then
+    echo "$policy: $kept of $actions actions ask the active session for an administrator" >&2
+    exit 1
+  fi
+done
+# The curated helper's root half matches its actions by this path.
+grep -q 'exec.path">%{_bindir}/omarchy-pkg-add-curated<' \
+  %{buildroot}%{_datadir}/polkit-1/actions/org.omarchy.pkg-add-curated.policy
+xmllint --noout %{buildroot}%{_datadir}/polkit-1/actions/*.policy
+
 %files -f %{_builddir}/omarchy.files
 %license LICENSE
 %dir %{_datadir}/omarchy
 %dir %{_datadir}/omarchy/bin
 %{_datadir}/omarchy/install
 %{_datadir}/omarchy/themes
+%{_datadir}/omarchy/icons
 %{_datadir}/omarchy/migrations
 %{_datadir}/omarchy/shell
 %{_datadir}/omarchy/version
 %{_datadir}/omarchy/fedora
+%{_datadir}/polkit-1/actions/*.policy
 %dir %{_sysconfdir}/skel/.local/state/omarchy/migrations
 %{_sysconfdir}/skel/.local/state/omarchy/migrations/*
 

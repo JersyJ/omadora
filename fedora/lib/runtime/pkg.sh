@@ -28,7 +28,8 @@ omadora_as_root() {
 
 # Print "<source>\t<name>\t<note>" for every Fedora package, Flathub app or
 # mise tool behind the Arch names given. drop prints nothing; todo prints one
-# line with an empty name.
+# line with the Arch name in the name column, so readers can say which package
+# is missing (bash's read merges empty tab-separated columns).
 omadora_pkg_resolve() {
   local pkg row source names note name
 
@@ -42,7 +43,7 @@ omadora_pkg_resolve() {
     IFS=$'\x1f' read -r source names note <<<"$row"
     case $source in
       drop) ;;
-      todo) printf 'todo\t\t%s (%s)\n' "$pkg" "$note" ;;
+      todo) printf 'todo\t%s\t%s\n' "$pkg" "$note" ;;
       *)
         for name in $names; do
           printf '%s\t%s\t%s\n' "$source" "$name" "$note"
@@ -52,6 +53,13 @@ omadora_pkg_resolve() {
   done
 }
 
+# The mise tool of a mise:<tool> source without its [options], which only
+# mise use needs: mise ls and mise unuse take the bare id.
+omadora_pkg_mise_tool() {
+  local tool=${1#mise:}
+  echo "${tool%%\[*}"
+}
+
 # True when one resolved package is installed.
 omadora_pkg_installed() {
   local source=$1 name=$2
@@ -59,7 +67,9 @@ omadora_pkg_installed() {
   case $source in
     todo) return 1 ;;
     flatpak) flatpak info --system "$name" &>/dev/null ;;
-    mise:*) command -v mise &>/dev/null && mise ls --global "${source#mise:}" 2>/dev/null | grep -q . ;;
+    # --installed: a tool in the config that never installed is listed as
+    # missing, not left out.
+    mise:*) command -v mise &>/dev/null && mise ls --global --installed "$(omadora_pkg_mise_tool "$source")" 2>/dev/null | grep -q . ;;
     *) rpm -q --quiet "$name" ;;
   esac
 }
@@ -109,7 +119,7 @@ omadora_pkg_add() {
   while IFS=$'\t' read -r source name note; do
     [[ -n $source ]] || continue
     if [[ $source == "todo" ]]; then
-      todo+=("$note")
+      todo+=("$name${note:+ ($note)}")
       continue
     fi
     omadora_pkg_installed "$source" "$name" && continue
@@ -140,8 +150,11 @@ omadora_pkg_add() {
     omadora_pkg_flathub || return 1
     omadora_as_root flatpak install --system -y --noninteractive flathub "${flatpak_ids[@]}" || return 1
   fi
+  # Upstream's mise wrappers and declarations turn off mise's 24h release
+  # cooldown, which hides every version of a tool that releases daily (amp) or
+  # only prereleases (dsh).
   for name in "${mise_tools[@]}"; do
-    mise use --global "$name" || return 1
+    MISE_MINIMUM_RELEASE_AGE=0 mise use --global "$name" || return 1
   done
 
   # pacman can fail without an error; dnf can too (a skipped broken package).
@@ -174,7 +187,7 @@ omadora_pkg_drop() {
     omadora_pkg_installed "$source" "$name" || continue
     case $source in
       flatpak) flatpak_ids+=("$name") ;;
-      mise:*) mise_tools+=("${source#mise:}") ;;
+      mise:*) mise_tools+=("$(omadora_pkg_mise_tool "$source")") ;;
       *) dnf_names+=("$name") ;;
     esac
   done < <(omadora_pkg_resolve "$@")
@@ -185,8 +198,11 @@ omadora_pkg_drop() {
   if (( ${#flatpak_ids[@]} > 0 )); then
     omadora_as_root flatpak uninstall --system -y --noninteractive "${flatpak_ids[@]}" || return 1
   fi
+  # mise unuse leaves the install and its shims, and a shim on PATH reads as
+  # installed to the menu's guards (omadora_pkg_cached_present).
   for name in "${mise_tools[@]}"; do
     mise unuse --global "$name" || return 1
+    mise prune --yes "$name" || return 1
   done
 }
 
@@ -194,7 +210,8 @@ omadora_pkg_drop() {
 # Quickshell menu's guards (shell/plugins/menu/MenuModel.js): load the map and
 # what is installed once, then answer without starting a process per name.
 omadora_pkg_cache_load() {
-  local arch source names name
+  local arch source names name dir
+  local -a dirs
 
   declare -gA OMADORA_MAP_SOURCE=() OMADORA_MAP_NAMES=() OMADORA_RPM_INSTALLED=() OMADORA_FLATPAK_INSTALLED=()
   while IFS=$'\x1f' read -r arch source names; do
@@ -209,6 +226,13 @@ omadora_pkg_cache_load() {
       OMADORA_FLATPAK_INSTALLED[$name]=1
     done < <(flatpak list --system --app --columns=application 2>/dev/null)
   fi
+  # PATH without the agent account dispatchers, which stand in for an agent's
+  # command whether it is installed or not (as omarchy-install-ai-cli skips).
+  OMADORA_TOOL_PATH=""
+  IFS=: read -r -a dirs <<<"$PATH"
+  for dir in "${dirs[@]}"; do
+    [[ $dir == "$HOME/.local/share/omarchy/agent-accounts/bin" ]] || OMADORA_TOOL_PATH+="${OMADORA_TOOL_PATH:+:}$dir"
+  done
 }
 
 # omadora_pkg_present against the cache; true of no names at all.
@@ -226,7 +250,13 @@ omadora_pkg_cached_present() {
           [[ -n ${OMADORA_FLATPAK_INSTALLED[$name]-} ]] || return 1
         done
         ;;
-      mise:*) command -v "${source#mise:}" &>/dev/null || return 1 ;;
+      # The commands the tool puts on PATH: its id need not be one (npm:cf,
+      # hey-cli). Asking mise would start a process per name.
+      mise:*)
+        for name in $names; do
+          PATH=$OMADORA_TOOL_PATH type -P "$name" &>/dev/null || return 1
+        done
+        ;;
       *)
         for name in $names; do
           [[ -n ${OMADORA_RPM_INSTALLED[$name]-} ]] || return 1
