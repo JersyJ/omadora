@@ -4,7 +4,7 @@
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
-%global pkgs_commit e499d021c69d27e0750f77f9af7cd68534c8016f
+%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
 %global starter_commit 803bc181d7c0d6d5eeba9274d9be49b287294d99
 
 Name:           omarchy-nvim

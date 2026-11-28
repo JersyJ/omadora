@@ -1,11 +1,11 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/herdr (0.9.1-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/herdr (0.9.5-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 %global zigver 0.16.0
 
 Name:           herdr
-Version:        0.9.1
+Version:        0.9.5
 Release:        1%{?dist}
 Summary:        Herdr terminal workspace manager for AI coding agents
 License:        Apache-2.0
@@ -46,6 +46,9 @@ install -D -m 0755 target/release/herdr %{buildroot}%{_bindir}/herdr
 %{_bindir}/herdr
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.9.5-1
+- Update to 0.9.5, the release pinned in omarchy-pkgs 78b5ca75.
+
 * Mon Oct 12 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.9.1-1
 - Package for Omadora, based on kamm3r/omadora-pkg.
 

@@ -1,16 +1,16 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/lmstudio-bin (0.4.26-1): LM Studio's
+# Mirrors omacom/omarchy-pkgs pkgbuilds/lmstudio-bin (0.4.29-1): LM Studio's
 # release AppImage under /opt/lm-studio, run as an AppImage (FUSE 2).
 # Not registered in COPR and "todo" in the package map: dropped from the extras for now (decided 2026-10-13).
 
-%global pkgs_commit e499d021c69d27e0750f77f9af7cd68534c8016f
-%global lmstudio_build 4
+%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
+%global lmstudio_build 2
 %global debug_package %{nil}
 %global __strip /bin/true
 %global __brp_check_rpaths %{nil}
 %global _build_id_links none
 
 Name:           lmstudio-bin
-Version:        0.4.26
+Version:        0.4.29
 Release:        1%{?dist}
 Summary:        Desktop app for exploring and running large language models locally
 License:        LicenseRef-proprietary
@@ -57,5 +57,8 @@ ln -s /opt/lm-studio/lm-studio.AppImage %{buildroot}%{_bindir}/lm-studio
 %{_datadir}/applications/ai.elementlabs.lmstudio.desktop
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.4.29-1
+- Update to 0.4.29 (build 2), following omarchy-pkgs.
+
 * Tue Oct 13 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.4.26-1
 - Package for Omadora, mirroring omarchy-pkgs.

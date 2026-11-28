@@ -1,18 +1,17 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/owe (0.2.10-4).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/owe (0.2.19-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 
 Name:           owe
-Version:        0.2.10
-Release:        4%{?dist}
+Version:        0.2.19
+Release:        1%{?dist}
 Summary:        Wallpaper engine for Omarchy
 License:        MIT
 URL:            https://github.com/omacom/owe
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-%global pkgs_commit e499d021c69d27e0750f77f9af7cd68534c8016f
-Source1:        https://raw.githubusercontent.com/omacom/omarchy-pkgs/%{pkgs_commit}/pkgbuilds/owe/lock-policy-timestamp.patch
-Source2:        https://raw.githubusercontent.com/omacom/omarchy-pkgs/%{pkgs_commit}/pkgbuilds/owe/package-restart
+%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
+Source1:        https://raw.githubusercontent.com/omacom/omarchy-pkgs/%{pkgs_commit}/pkgbuilds/owe/package-restart
 BuildRequires:  gcc
 BuildRequires:  meson
 BuildRequires:  ninja-build
@@ -42,7 +41,6 @@ OWE renders still and video wallpapers and provides a user session daemon.
 
 %prep
 %autosetup
-patch -Np1 -i "%{SOURCE1}"
 
 %build
 %meson
@@ -54,7 +52,7 @@ install -D -m 0644 systemd/owed.service %{buildroot}%{_userunitdir}/owed.service
 sed -i 's|%h/.local/bin/owed|%{_bindir}/owed|' %{buildroot}%{_userunitdir}/owed.service
 install -D -m 0755 hooks/owe-idle %{buildroot}%{_bindir}/owe-idle
 install -D -m 0644 hooks/theme-set.d/10-owe-sync %{buildroot}%{_datadir}/owe/10-owe-sync
-install -D -m 0755 "%{SOURCE2}" %{buildroot}%{_libexecdir}/owe/package-restart
+install -D -m 0755 "%{SOURCE1}" %{buildroot}%{_libexecdir}/owe/package-restart
 
 %check
 %meson_test
@@ -82,6 +80,10 @@ fi
 %{_libexecdir}/owe/package-restart
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.2.19-1
+- Update to 0.2.19, the release pinned in omarchy-pkgs 78b5ca75. Drop
+  lock-policy-timestamp.patch, which the release includes.
+
 * Mon Oct 12 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.2.10-4
 - Package for Omadora, based on kamm3r/omadora-pkg.
 

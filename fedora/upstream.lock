@@ -9,5 +9,5 @@ UPSTREAM_COUNT=8438
 # omacom/omarchy-pkgs holds the PKGBUILDs (packaging recipes) for the same
 # commit; fedora/rpm/*.spec mirror them.
 PKGS_REPO=https://github.com/omacom/omarchy-pkgs.git
-PKGS_COMMIT=e499d021c69d27e0750f77f9af7cd68534c8016f
+PKGS_COMMIT=78b5ca75b35bf296aa47624310c37152894bc07f
 FEDORA_RELEASE=45

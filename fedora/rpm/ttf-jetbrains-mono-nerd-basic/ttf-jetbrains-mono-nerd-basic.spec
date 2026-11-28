@@ -3,7 +3,7 @@
 
 Name:           ttf-jetbrains-mono-nerd-basic
 Version:        3.5.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        JetBrains Mono Nerd Font, regular and bold faces with italics
 License:        OFL-1.1-no-RFN
 URL:            https://github.com/ryanoasis/nerd-fonts
@@ -32,5 +32,8 @@ install -m 0644 JetBrainsMonoNerdFont-{Regular,Bold,Italic,BoldItalic}.ttf %{bui
 %{_datadir}/fonts/%{name}
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 3.5.1-2
+- Follow omarchy-pkgs 78b5ca75: pkgrel 2, a rebuild with no recipe change.
+
 * Mon Oct 12 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 3.5.1-1
 - Package for Omadora, based on kamm3r/omadora-pkg.

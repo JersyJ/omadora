@@ -1,8 +1,8 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-emacs (1.10.1-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-emacs (1.10.1-2).
 
 Name:           omarchy-emacs
 Version:        1.10.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Emacs integration for Omarchy with automatic theme and font syncing
 License:        MIT
 URL:            https://github.com/scottjones/omarchy-emacs
@@ -44,5 +44,8 @@ install -m 0755 bin/omarchy-emacs-setup bin/omarchy-emacs-sync-hooks bin/omarchy
 %{_bindir}/omarchy-install-emacs
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.10.1-2
+- Follow omarchy-pkgs 78b5ca75: pkgrel 2, a rebuild with no recipe change.
+
 * Tue Oct 13 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.10.1-1
 - Package for Omadora, mirroring omarchy-pkgs.

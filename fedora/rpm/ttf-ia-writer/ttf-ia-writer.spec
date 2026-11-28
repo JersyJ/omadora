@@ -7,7 +7,7 @@
 
 Name:           ttf-ia-writer
 Version:        20261002.r63
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Subset of the fonts provided by iA Writer
 License:        OFL-1.1
 URL:            https://github.com/iaolo/iA-Fonts
@@ -38,5 +38,8 @@ install -m 0644 'iA Writer Duospace'/'TTF (PC)'/iAWriterDuospace-*.ttf %{buildro
 %{_datadir}/fonts/%{name}
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 20261002.r63-3
+- Follow omarchy-pkgs 78b5ca75: pkgrel 3, a rebuild with no recipe change.
+
 * Mon Oct 12 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 20261002.r63-2
 - Package for Omadora, based on kamm3r/omadora-pkg.

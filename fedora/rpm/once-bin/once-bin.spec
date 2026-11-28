@@ -1,6 +1,6 @@
 # Mirrors omacom/omarchy-pkgs pkgbuilds/once-bin (0.3.4-1).
 
-%global pkgs_commit e499d021c69d27e0750f77f9af7cd68534c8016f
+%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
 %global debug_package %{nil}
 %global __strip /bin/true
 
