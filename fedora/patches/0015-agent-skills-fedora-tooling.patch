@@ -1,0 +1,41 @@
+Fedora fork: the agent skills linked into coding agents' directories must
+match Omadora. The update guard is not ported (docs/DECISIONS.md), so nothing
+blocks a direct upgrade and the advice names dnf instead of pacman and yay.
+Arch's debuginfod has no symbols for Fedora binaries; Fedora's server has
+them. gdb loads the executable and core before running -ex commands, and in
+batch mode it answers no to its debuginfod question, so upstream's command
+downloads nothing (on Arch too); -iex turns debuginfod on before the load.
+
+--- a/default/agents/skills/omarchy/system.md	2026-11-28 20:24:07.252341115 +0100
++++ b/default/agents/skills/omarchy/system.md	2026-11-28 20:24:07.261736963 +0100
+@@ -72,7 +72,7 @@
+ 
+ ## Updates, Snapshots, and Recovery
+ 
+-Always update with `omarchy update`, never `pacman -Syu` or `yay -Syu`: Omarchy's update takes a snapshot first and runs its migrations and config updates with the new packages, and Omarchy blocks a direct system upgrade.
++Always update with `omarchy update`, never `dnf upgrade` directly: Omarchy's update takes a snapshot first and runs its migrations and config updates with the new packages.
+ 
+ ```bash
+ omarchy update                        # Snapshot, packages, migrations, config updates
+--- a/default/agents/skills/omarchy-diagnose-crash/SKILL.md	2026-11-28 20:24:07.252322474 +0100
++++ b/default/agents/skills/omarchy-diagnose-crash/SKILL.md	2026-11-28 20:26:59.289236477 +0100
+@@ -53,15 +53,15 @@
+ 
+ ## Symbolize when you can
+ 
+-This is Arch, which runs a public debuginfod server:
++This is Fedora, which runs a public debuginfod server:
+ 
+ ```bash
+ core=$(mktemp -t crash-XXXXXX.core)
+ trap 'rm -f "$core"' EXIT
+ coredumpctl dump <pid> --output="$core"
+-DEBUGINFOD_URLS="https://debuginfod.archlinux.org" \
+-  gdb -q <executable> "$core" \
+-  -batch -ex 'set debuginfod enabled on' -ex 'bt'
++DEBUGINFOD_URLS="https://debuginfod.fedoraproject.org/" \
++  gdb -q -iex 'set debuginfod enabled on' <executable> "$core" \
++  -batch -ex 'bt'
+ ```
+ 
+ A core is a verbatim copy of the process's memory and can hold passwords, tokens,
