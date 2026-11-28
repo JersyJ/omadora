@@ -4,9 +4,12 @@
 # its own install directory, so the two ship as one tree under
 # /usr/share/omarchy-local-ai. Nothing is compiled.
 #
-# One Fedora patch: the model units label their weights for containers, which
-# SELinux (enforcing on Omadora) otherwise keeps them from reading. It belongs
-# upstream; drop it once omacom/omarchy-local-ai takes it.
+# Two Fedora patches. The model units label their weights for containers, which
+# SELinux (enforcing on Omadora) otherwise keeps them from reading; that one
+# belongs upstream, drop it once omacom/omarchy-local-ai takes it. And use
+# raises the GPU memory limit through omarchy-boot-cmdline, on Omadora's GRUB
+# command line, instead of a Limine drop-in and limine-mkinitcpio; that one is
+# Omadora's own.
 
 %global debug_package %{nil}
 # The engine runs as the desktop user, who can't write __pycache__ here; Arch
@@ -15,12 +18,13 @@
 
 Name:           omarchy-local-ai
 Version:        0.16.1
-Release:        1%{?dist}
+Release:        1.1%{?dist}
 Summary:        Run open models locally for Omarchy's coding agents, with curated recipes per machine
 License:        MIT
 URL:            https://github.com/omacom/omarchy-local-ai
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 Patch0:         omarchy-local-ai-selinux-volume-label.patch
+Patch1:         omarchy-local-ai-grub-cmdline.patch
 BuildArch:      noarch
 # %%check runs the engine's offline catalog validation, as upstream's check() does.
 BuildRequires:  python3
@@ -62,6 +66,10 @@ ln -s ../share/%{name}/omarchy-local-ai %{buildroot}%{_bindir}/%{name}
 %{_datadir}/%{name}
 
 %changelog
+* Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.16.1-1.1
+- Raise the GPU memory limit on the GRUB command line through
+  omarchy-boot-cmdline.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.16.1-1
 - Package omarchy-local-ai 0.16.1 for Omadora, with the model mounts labeled
   for SELinux.

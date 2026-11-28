@@ -1,0 +1,134 @@
+#!/bin/bash
+
+# omarchy:summary=Set, remove or show a named group of kernel command line parameters
+# omarchy:args=set NAME PARAMS... | unset NAME | get NAME
+# omarchy:examples=omarchy-boot-cmdline set fred fred=on | omarchy-boot-cmdline unset fred
+# omarchy:hidden=true
+# omarchy:requires-sudo=true
+
+# Fedora fork: Omadora boots GRUB2 with BLS entries (DECISIONS.md), not Limine
+# or systemd-boot, so a group's parameters go onto the command line through
+# grubby instead of into a boot loader drop-in. Each group is recorded in
+#   /etc/omadora/cmdline.d/NAME.conf   PARAMS
+# which get reads. set and unset change the command line itself: grubby
+# --update-kernel=ALL edits every installed kernel's entry, and for kernels
+# installed later /etc/kernel/cmdline and GRUB_CMDLINE_LINUX in
+# /etc/default/grub. The change applies from the next boot. The command line
+# is in no boot image on GRUB, so a rebuild (omarchy-boot-rebuild) is not
+# needed for it, though callers still run one harmlessly.
+#
+# grubby keeps one value per key: setting key=value replaces any other value
+# of that key on the line. A parameter another group also sets stays when
+# this group drops it.
+#
+# A caller that points upstream's Limine or systemd-boot directory elsewhere
+# (OMARCHY_BOOT_LIMINE_DROPINS, OMARCHY_BOOT_CMDLINE_DIR) wants a scratch
+# store, as migration 1795354093 does to work out the cap it would set without
+# root: groups are then only recorded in that directory, and the boot entries
+# are left alone. omarchy-apply-gpu-memory always passes Limine's default
+# directory, which means the live command line.
+
+set -euo pipefail
+
+STATE_DIR=${OMARCHY_BOOT_CMDLINE_STATE:-/etc/omadora/cmdline.d}
+live=1
+if [[ ${OMARCHY_BOOT_LIMINE_DROPINS:-/etc/limine-entry-tool.d} != "/etc/limine-entry-tool.d" ]]; then
+  STATE_DIR=$OMARCHY_BOOT_LIMINE_DROPINS live=0
+elif [[ ${OMARCHY_BOOT_CMDLINE_DIR:-/etc/cmdline.d} != "/etc/cmdline.d" ]]; then
+  STATE_DIR=$OMARCHY_BOOT_CMDLINE_DIR live=0
+fi
+
+usage() {
+  echo "Usage: omarchy-boot-cmdline set NAME PARAMS... | unset NAME | get NAME" >&2
+  exit 2
+}
+
+(($# >= 2)) || usage
+action=$1 name=$2
+shift 2
+[[ $name =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo "Invalid group name: $name" >&2; exit 2; }
+state=$STATE_DIR/$name.conf
+
+# A group's parameters on one line; comments and blank lines are skipped.
+read_group() {
+  [[ -f $1 ]] || return 0
+  { grep -v '^[[:space:]]*#' "$1" || true; } | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//'
+}
+
+# The group's old parameters that neither its new ones nor another group's
+# keep, for grubby to remove.
+stale_params() {
+  local -a keep=("$@") params
+  local file param
+
+  for file in "$STATE_DIR"/*.conf; do
+    [[ -f $file && $file != "$state" ]] || continue
+    read -ra params <<<"$(read_group "$file")"
+    keep+=("${params[@]}")
+  done
+  read -ra params <<<"$(read_group "$state")"
+  for param in "${params[@]}"; do
+    [[ " ${keep[*]} " == *" $param "* ]] || echo "$param"
+  done
+}
+
+# grubby leaves an empty GRUB_CMDLINE_LINUX alone, which a later grub2-mkconfig
+# --update-bls-cmdline would write over the entries. Anaconda always writes one
+# (rhgb quiet), so this only covers a hand-emptied file.
+fill_grub_defaults() {
+  local defaults=/etc/default/grub value
+
+  [[ -f $defaults ]] || return 0
+  if ! grep -q '^GRUB_CMDLINE_LINUX=' "$defaults"; then
+    printf 'GRUB_CMDLINE_LINUX="%s"\n' "$*" >>"$defaults"
+  elif grep -qx 'GRUB_CMDLINE_LINUX=""' "$defaults"; then
+    # Escaped for sed's replacement text.
+    value=${*//\\/\\\\}
+    value=${value//&/\\&}
+    value=${value//|/\\|}
+    sed -i "s|^GRUB_CMDLINE_LINUX=\"\"\$|GRUB_CMDLINE_LINUX=\"$value\"|" "$defaults"
+  fi
+}
+
+case $action in
+set)
+  (($#)) || usage
+  line="$*"
+  [[ $line != *'"'* && $line != *$'\n'* ]] || { echo "Parameters cannot contain quotes or newlines" >&2; exit 2; }
+  read -ra wanted <<<"$line"
+  ((${#wanted[@]})) || usage
+  if ((live)); then
+    mapfile -t stale < <(stale_params "${wanted[@]}")
+    change=(--args="${wanted[*]}")
+    ((${#stale[@]} == 0)) || change+=(--remove-args="${stale[*]}")
+    grubby --update-kernel=ALL "${change[@]}"
+    fill_grub_defaults "${wanted[@]}"
+  fi
+  # Recorded only once the command line has it, so a failed grubby leaves get
+  # showing the old group and a retry sets it again.
+  install -d -m 0755 "$STATE_DIR"
+  printf '%s\n' "${wanted[*]}" >"$state.new"
+  chmod 0644 "$state.new"
+  mv -f "$state.new" "$state"
+  ;;
+unset)
+  (($# == 0)) || usage
+  if ((live)) && [[ -f $state ]]; then
+    mapfile -t stale < <(stale_params)
+    if ((${#stale[@]})); then
+      grubby --update-kernel=ALL --remove-args="${stale[*]}"
+    fi
+  fi
+  rm -f "$state"
+  ;;
+get)
+  (($# == 0)) || usage
+  if [[ -f $state ]]; then
+    read_group "$state"
+    echo
+  fi
+  ;;
+*)
+  usage
+  ;;
+esac
