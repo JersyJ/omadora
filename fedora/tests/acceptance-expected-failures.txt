@@ -6,8 +6,9 @@
 # Arch-only assertions. What they mean to check holds on Omadora (checked
 # 2026-10-13): CUPS runs without cups-browsed or cups-pdf, the core services
 # run with firewalld in place of ufw, every base package is installed.
+test/acceptance.d/apps-test.sh         launches chromium, which upstream 4.6 dropped from the base set for Google Chrome (upstream drift)
 test/acceptance.d/cups-test.sh         starts with pacman -Q for the printing packages
-test/acceptance.d/system-test.sh       pacman -Q for the core packages, Arch's linux-omarchy kernel (pkgbase), ufw.service
+test/acceptance.d/system-test.sh       pacman -Q for the core packages, Arch's linux-omarchy kernel (pkgbase), ufw.service; expects Chromium as default browser (upstream drift: 4.6 made Chrome the default)
 
 # Test-only tools.
 test/acceptance.d/input-methods-test.sh  its Qt probe runs qml6, Arch's name for the QML runtime; Fedora ships none in the base install (GTK and terminal input pass)
@@ -21,4 +22,5 @@ test/acceptance.d/shell-surfaces-test.sh  waits for the Apps menu on the omarchy
 # different step on most runs, including from the same snapshot (passed once in
 # five runs on 2026-10-13). Check menus across an external display on real
 # hardware (docs/INSTALL.md, hardware checks).
+test/acceptance.d/monitor-panel-test.sh  OCR misses the layout map's small "to arrange" hint, which the failure screenshot shows on screen (Fedora's fast OCR models)
 test/acceptance.d/overlay-monitor-test.sh  flaky: headless monitor hot-plug timing in the VM

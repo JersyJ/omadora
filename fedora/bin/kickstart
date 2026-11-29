@@ -232,6 +232,15 @@ EOF
 if (( test )); then
   sed "s/@USER@/$user/g" <<'TEST'
 
+# Test only: when the install fails, Anaconda keeps its logs in the installer's
+# RAM. Print the package transaction's errors to the serial console instead.
+%onerror
+{
+  echo "==> Anaconda failed; packaging errors:"
+  grep -iE 'error|fail|conflict|scriptlet' /tmp/packaging.log /tmp/dnf.log 2>/dev/null | tail -n 60
+} >/dev/ttyS0 2>&1
+%end
+
 # Test only (fedora/tests/vm-install.sh): a self-test that reports to the
 # serial console.
 %post --interpreter=/bin/bash --log=/var/log/omadora-kickstart-test.log --erroronfail
