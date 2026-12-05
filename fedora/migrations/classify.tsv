@@ -97,6 +97,7 @@ migration	sha256	hint	decision	reason	summary
 1787618700.sh	3b9adc0d7c9b941b	neutral	baseline	Before the first Omadora install (upstream defbf90e)	Store Hyprland input-device names as data instead of generated Lua
 1787666837.sh	20970c343b775ac4	neutral	baseline	Before the first Omadora install (upstream defbf90e)	Enable Dell XPS 13 sidecar speaker amplifiers
 1787679775.sh	b7e417ef840d46d9	neutral	baseline	Before the first Omadora install (upstream defbf90e)	Drop saved workspace layouts belonging to named workspaces
+1787689809.sh	13630b8307943897	pkg-helpers	unreviewed		Restore wired Xbox controller support alongside xpadneo
 1787691200.sh	ed5608805fce3477	neutral	baseline	Before the first Omadora install (upstream defbf90e)	Skip Chromium's new first-run EULA on machines already on Quattro
 1787760281.sh	00cfad01c19b6681	neutral	baseline	Before the first Omadora install (upstream defbf90e)	Install the Hermes CLI wrapper for existing installs
 1787815267.sh	7d8bd46c8dbc0cd3	pkg-helpers	baseline	Before the first Omadora install (upstream defbf90e)	Separate printer discovery from root and print-filter access
@@ -180,7 +181,7 @@ migration	sha256	hint	decision	reason	summary
 1791542175.sh	9cac2b985d0777c6	pkg-helpers	baseline	Before the first Omadora install (upstream defbf90e)	Install Gliff, the Hyprland remote desktop over SSH
 1791554699.sh	ded6b1d2410ab026	arch-pacman	skip	swaps in omarchy-power-profiles-daemon with sudo pacman -S --ask 4; not gated on ARM, so on Fedora (name unmapped, counts as missing) it would reach pacman and fail the update; its patches are ARM CPPC/GB10/Snapdragon/Apple drivers, x86 ZBook keeps Fedora's power-profiles-daemon 0.30	Switch to Omarchy's power-profiles-daemon build with CPPC support for ARM laptops
 1791581004.sh	ad3fa638d9cdc597	arch-boot	baseline	Before the first Omadora install (upstream defbf90e)	Stop the boot from waiting on a black screen for the console to answer
-1791621765.sh	c0510b53de9daf42	arch-boot	skip	rebuilds mkinitcpio images after Arch's plymouth hook (26.134.222-3) copied vconsole.conf; limine-mkinitcpio and /usr/lib/initcpio do not exist, Fedora builds its initramfs with dracut (etc/mkinitcpio.conf.d excluded)	Rebuild the boot image so a non-Latin keyboard layout stays out of the LUKS prompt
+1791621765.sh	cc40ad4d420679f6	arch-boot	unreviewed		Rebuild the boot image so a non-Latin keyboard layout stays out of the LUKS prompt
 1791640449.sh	89fa58e0a8ac66b7	neutral	baseline	Before the first Omadora install (upstream defbf90e)	Move the keyboard layout widget to the right side of the bar
 1791676907.sh	8a9d0fd4442e1a8d	neutral	baseline	Before the first Omadora install (upstream defbf90e)	Let a lone Shift switch out of an input method and back
 1791696584.sh	8417a755e0ea7dfc	neutral	baseline	Before the first Omadora install (upstream defbf90e)	Name web app windows in their launchers, so titlebars show the app's name
@@ -293,7 +294,7 @@ migration	sha256	hint	decision	reason	summary
 1794839007.sh	9fa6993133277a1a	neutral	run	distro-neutral: runs omarchy-models-launchers (desktop entries and icons in ~/.local/share) only when omarchy-local-ai is installed; otherwise does nothing	Add launchers for the local models already set up
 1794844505.sh	0568f6221681cf12	arch-boot	skip	aarch64 Snapdragon only: installs systemd-stub-omarchy for the UKI and rebuilds with limine-mkinitcpio; Omadora is x86_64 with GRUB and dracut	Build Snapdragon boot images with a stub that holds every device tree
 1794855305.sh	8cc1c73ecf5a7d19	neutral	run	The GRUB omarchy-boot-cmdline override now applies ttm.pages_limit through grubby, and `get amd-gpu-memory` reads the record. The current helper also matches Intel xe, so it raises the cap on the ZBook if it has more than 16 GB. The migration's `sudo omarchy-boot-rebuild` is an unneeded but harmless dracut rebuild, and reboot-required is correct. Verified end to end in a container.	Let AMD GPUs map all of RAM but 8 GiB, not half
-1794859637.sh	0cfb3f988f5588eb	arch-pacman	skip	Arch-only: reinstalls T2 Mac packages with pacman and edits [arch-mact2] out of /etc/pacman.conf; there is no pacman.conf on Fedora and T2 packages are mapped to drop	Take the T2 Mac packages from the Omarchy repository
+1794859637.sh	fbb9627b9422923d	arch-pacman	unreviewed		Take the T2 Mac packages from the Omarchy repository
 1794864665.sh	21a57acd1251ef82	pkg-helpers	skip	aarch64 Snapdragon (Surface Laptop 7 15") only: installs microsoft-surface-laptop-7-support, which has no Fedora package; Omadora is x86_64 on the ZBook 8 G2i and the all.sh override leaves out the Microsoft and Qualcomm leaves	Install the Surface Laptop 7 15\
 1794909082.sh	61102765f4dc278d	arch-boot	skip	aarch64 Snapdragon (Galaxy Book4 Edge 14) only: writes an /etc/initcpio hook and a Limine drop-in and rebuilds with limine-mkinitcpio; Omadora is x86_64 with GRUB and dracut	Show the Samsung Galaxy Book4 Edge 14's disk unlock prompt and add its keyboard and Bluetooth support
 1794929085.sh	d68d7273560b77c2	arch-boot	skip	HP ZBook Ultra G3a 16 only (not the supported ZBook 8 G2i; all.sh leaves its fixes out): writes a Limine kernel parameter and rebuilds with limine-mkinitcpio, which Fedora does not have	Wake from sleep without an 80 second freeze on the HP ZBook Ultra G3a 16
@@ -329,7 +330,7 @@ migration	sha256	hint	decision	reason	summary
 1795376239.sh	87475e6c813fdb7f	neutral	run	distro-neutral: jq rewrites quietStartup "header" to true in ~/.pi/agent/settings.json	Start Pi straight at the editor, without its header
 1795380483.sh	0b87eeaf72fa322f	neutral	run	distro-neutral: jq drops omarchy.local-models from bar.layout in ~/.config/omarchy/shell.json	Remove the local models icon from the bar
 1795430592.sh	8c3088d8ea87256f	neutral	skip	Lenovo Yoga Slim 7x (aarch64 Snapdragon) only: runs install/hardware/lenovo/yoga-slim7x.sh, which writes mkinitcpio and Limine drop-ins; Omadora is x86_64 with dracut and GRUB2	Stop the Lenovo Yoga Slim 7x DSPs and Wi-Fi around hibernation, so it resumes
-1795441383.sh	39f0590f2c56582d	pkg-helpers	replace:1795441383.sh	Old Omadora goes from its ~/.local/bin wrappers straight to 4.6, and some wrappers installed tools under explicit backend ids that the registry ids do not reach. With upstream's text, basecamp and ori were left with "No version is set for shim". hunk, hey, omp and muse were downloaded again and their old copies kept. npm:playwright left a broken shim. An old ghui copy would make the offline `mise use -g ghui@<ver>` fail, which stops `omarchy update` on every retry. The replacement is upstream's text plus lookups by the wrappers' own ids, in the tool, agent and keep loops. Every map row uses the id this migration checks. Tested end to end, and an idempotent re-run passed.	Install coding agents and CLI tools as packages instead of mise tools
+1795441383.sh	b9960b9dd0d1fc32	pkg-helpers	unreviewed		Install coding agents and CLI tools as packages instead of mise tools
 1795441583.sh	b9a5ceb6dfa6ede8	neutral	skip	mkinitcpio-only: omarchy-shutdown-ramfs.timer starts mkinitcpio-generate-shutdown-ramfs.service; Fedora's dracut-shutdown.service builds /run/initramfs (the enable-services.sh override already leaves the timer out)	Pre-generate shutdown-ramfs after boot for faster shutdown
 1795450903.sh	f26ede8608c28562	neutral	run	distro-neutral: on MediaTek MT7925 PCI IDs only, installs and enables a unit that runs /usr/bin/modprobe -r btusb btmtk at shutdown; no-op on the ZBook 8 G2i (Intel Wi-Fi)	Unload MediaTek MT7925 Bluetooth cleanly on shutdown or reboot
 1795507470.sh	3d4fab79eb0c9ee7	arch-pacman	run	with patch 0011 it sets DisableAppUpdate in a root-owned policies.json at /usr/lib64/firefox/distribution or /etc/zen/policies (Omarchy writes both on browser install), and does nothing where none exists; dnf updates both browsers. Never touches the policies.json that the Zen RPM owns in /opt/zen/distribution	Leave Firefox and Zen updates to pacman instead of their own updater
@@ -338,7 +339,7 @@ migration	sha256	hint	decision	reason	summary
 1795551325.sh	642744062376e91c	neutral	run	distro-neutral: HP ZBook Ultra G3a only (sysfs port5 re-enable); the removed udev rule never shipped on Omadora, so this is a no-op on the ZBook 8 G2i	Re-enable the HP ZBook Ultra G3a's internal Bluetooth USB port
 1795570820.sh	ac51911daaf0cdeb	neutral	run	distro-neutral: exits 0 unless aarch64 Snapdragon X1; the body is plain systemd units and a system-sleep hook from install/hardware/qualcomm/hibernation.sh	Stop the DSPs and Wi-Fi around hibernation on every Snapdragon X1 laptop, not only the Yoga Slim 7x
 1795600968.sh	0c39aebd99e02892	neutral	run	distro-neutral: waits for /etc/systemd/user/app-models.slice and the local-model drop-in (omarchy-settings' copy of etc/), then systemctl --user daemon-reload	Isolate local AI models in their own low-priority slice
-1795602376.sh	354b8096970be0d6	neutral	run	distro-neutral: if chromium.desktop (Omadora's compat entry) is the default, a sticky notification offers Chrome; taking it installs google-chrome from the vendor repo through omarchy-pkg-add	Offer to switch the default browser from Chromium to Google Chrome
+1795602376.sh	d13a30772b08cb3c	neutral	unreviewed		Offer to switch the default browser from Chromium to Google Chrome
 1795604021.sh	983b1b97ca01879f	arch-pacman	skip	calls pacman -Si; dell-xps-touchpad-haptics has no Fedora package (map: drop, unsupported hardware)	Install dell-xps-touchpad-haptics on Dell XPS systems with the N1x Synaptics haptic touchpad
 1795613633.sh	e42aa5f1c7057f9f	pkg-helpers	run	distro-neutral: Dell XPS 16 N1x SKU 0d8e only; installs lsp-plugins-lv2 (Fedora) and runs omarchy-audio-tuning; no-op on the ZBook 8 G2i	Enable speaker tuning for the Dell XPS 16 (DX16263, N1x)
 1795618765.sh	cc32ea37f08e3ff8	neutral	run	distro-neutral: rewrites git credential helpers that point into ~/.local/share/mise/installs/gh to the packaged gh (/usr/bin/gh), or removes them	Point git's GitHub credentials at the packaged gh
@@ -352,3 +353,76 @@ migration	sha256	hint	decision	reason	summary
 1795719018.sh	e981c43fb1d335f3	neutral	run	distro-neutral: omarchy-settings ships etc/systemd/logind.conf.d/30-lid-external-power.conf (spec copies etc/); the migration only reloads systemd-logind and sets reboot-required if HandleLidSwitchExternalPower is not yet ignore	Stop suspending a docked laptop on external power when its display blinks
 1795725833.sh	6ebae396908a8f72	neutral	skip	aarch64 Snapdragon only (Zenbook A16 PSR) and boot-touching despite the neutral hint: sources fix-asus-zenbook-a16-boot.sh (mkinitcpio and Limine drop-ins) and runs omarchy-boot-rebuild; Omadora boots GRUB2 with dracut on x86_64	Enable Panel Self Refresh on the ASUS Zenbook A16 (UX3607OA)
 1795726341.sh	a92ad35ff8ebbe04	neutral	skip	aarch64 Snapdragon only (Zenbook A16 Wi-Fi power save): exits at the omarchy-hw-aarch64-qualcomm guard on x86_64; hardware not supported by this fork (HP ZBook 8 G2i only)	Enable Wi-Fi power save on the ASUS Zenbook A16 (UX3607OA)
+1795743653.sh	97059bc285cfa947	neutral	unreviewed		Point git's retired gh shim credentials at the packaged gh
+1795756159.sh	5989c46728cbec22	neutral	unreviewed		Enable Intel HWP dynamic boost for snappier I/O wakeups
+1795770783.sh	f2cf0917929cb0c7	neutral	unreviewed		Keep balanced power profile on balance_performance when on battery
+1795772620.sh	091ec52d430f9f02	pkg-helpers	unreviewed		Install and enable intel-lpmd on Arrow Lake-U and Wildcat Lake Intel laptops
+1795775300.sh	4c66e97064c960b5	neutral	unreviewed		Disable NMI watchdog to save power
+1795775400.sh	3dcba836a54bf45e	neutral	unreviewed		Enable intel-lpmd dynamic WLT optimization on Meteor Lake laptops
+1795775500.sh	6ceb7b5e423cf127	neutral	unreviewed		Enable Wi-Fi power save on Intel Meteor Lake CNVi Wi-Fi 6E (AX211)
+1795777042.sh	c3898129212467d2	neutral	unreviewed		Remove the Image Viewer launcher, now that Omaview has replaced imv
+1795778751.sh	c9d006e28da5d8d7	neutral	unreviewed		Enable hardware video decoding and encoding in Chromium-based browsers
+1795784791.sh	6ffe24da45393d3e	neutral	unreviewed		Set transparent huge pages to madvise and cap systemd journal size
+1795784805.sh	caea9159fb59c58e	arch-pacman	unreviewed		Re-enable deep sleep (s2idle) on the ASUS Zenbook A16 (UX3607OA)
+1795785360.sh	8a710d3209400fef	pkg-helpers	unreviewed		Ensure udisks2 is explicitly installed for omarchy-drive-automount
+1795788500.sh	94b4875f1a7ff13d	neutral	unreviewed		Tune zram and reclaim for 8 GiB machines
+1795788560.sh	9b6a05174633b5a4	neutral	unreviewed		Enable browser Memory Saver on 8 GiB machines
+1795788620.sh	92ab243d798872df	neutral	unreviewed		Socket-activate CUPS so cupsd starts on demand
+1795789868.sh	09f02a5bf8349ad4	neutral	unreviewed		Enable Panel Self Refresh on the Anduril BlueChip
+1795790700.sh	b748622719d2adc8	arch-pacman	unreviewed		Protect desktop session file cache and tighten OOM pressure response
+1795791370.sh	a2647efeb6b8ae70	neutral	unreviewed		Put mise shims ahead of system binaries for SSH commands, as in a desktop session
+1795791705.sh	a22595ae35df4714	arch-pacman	unreviewed		Enable power tuning and PSCI deep sleep on the ASUS Zenbook 14 (UX3480QA)
+1795792977.sh	a12faeea3d9fc020	arch-pacman	unreviewed		Install OpenRazer on Razer laptops so the keyboard lighting follows the theme
+1795797352.sh	637ae76f387a9907	arch-pacman	unreviewed		Remove the .NET 9 runtime Omarchy installed for Pinta
+1795799308.sh	ce895dd8f14da11d	pkg-helpers	unreviewed		Unlock encrypted drives with the keyfiles udiskie was configured to use
+1795805414.sh	75b890f1e33525cb	arch-pacman	unreviewed		Drop obsolete Dell XPS 13 DX13260 audio workarounds
+1795809357.sh	4020432f56dc7022	neutral	unreviewed		Enable Panel Self Refresh on the Microsoft Surface Pro 11 OLED
+1795818722.sh	3f726943b686865a	arch-pacman	unreviewed		Switch machines on linux-omarchy from v4l2loopback-dkms to prebuilt linux-omarchy-v4l2loopback
+1795834060.sh	6954524b9c5ecfe7	arch-pacman	unreviewed		Replace Plymouth with the Omarchy boot splash, and SDDM with greetd's login screen
+1795856518.sh	dfe0e0d413a1df43	neutral	unreviewed		Keep external USB3 controllers active on the ASUS Zenbook 14 (UX3480QA)
+1795860829.sh	bc7aaec28b01bbd9	arch-pacman	unreviewed		Enable speaker tuning for the ASUS Zenbook 14 (UX3480QA)
+1795870000.sh	e859927b63d25383	neutral	unreviewed		Match Tokyo Night's boot splash and login screen colors to Plymouth's
+1795870526.sh	b5eb186b6c392d44	neutral	unreviewed		Switch Chromium browsers that never chose a frame to the system title bar
+1795872650.sh	710e9d1a8f867cec	neutral	unreviewed		Autoload the ntsync kernel module for Proton and Wine gaming performance
+1795944847.sh	38ac9622518d7bd6	neutral	unreviewed		Tune kernel VM, split-lock, THP, and network defaults for desktop responsiveness
+1795944906.sh	0f88b62e4ae0cd36	neutral	unreviewed		Cap NVMe APST wake latency
+1795945139.sh	620f998163822b87	neutral	unreviewed		Switch Btrfs fstab mounts to noatime and compress=zstd:1
+1795954705.sh	c8d4525d81921de8	neutral	unreviewed		Restore kernel default proactive memory compaction
+1795961905.sh	b01fe843a39ab50a	neutral	unreviewed		Name the HEY and Zoom windows in their launchers, so titlebars show their icons
+1795963011.sh	c5e0c883a5bd1c6e	neutral	unreviewed		Show an agent's logo on its own in the titlebar of its terminal
+1795964473.sh	042ebfb35bcc1b39	neutral	unreviewed		Start Chromium browsers that have no profile yet on the system title bar
+1795967957.sh	62f4ca583fbb1d1a	neutral	unreviewed		Hide the close button GTK apps and Firefox draw in their own header bar
+1795972629.sh	8f323d3213d083bc	neutral	unreviewed		Generate themed shutdown icon for the current theme
+1795986613.sh	5df583839613f7ff	neutral	unreviewed		Put the MacBookPro16,1's panel on the Intel GPU at boot to avoid a hang after login
+1796052061.sh	59db756d244a4ebd	neutral	unreviewed		Enable nvidia-powerd Dynamic Boost on supported NVIDIA laptops
+1796055708.sh	7fc3aaf2bfc03f10	neutral	unreviewed		Restore the last session in Chromium-family browsers by default
+1796064502.sh	ce0e9ceb64be7c73	neutral	unreviewed		Remove agent launchers left for agents that are not installed
+1796067194.sh	a40ce5733d415605	arch-boot	unreviewed		Remove cpuidle.governor=teo from boot entries
+1796068910.sh	80ef30bed5bea66a	neutral	unreviewed		Move the dock to the right when the bar is at the bottom
+1796068911.sh	4deea5c1c84d23f2	neutral	unreviewed		Hide the dock until the pointer reaches its edge, unless workspaces float by default
+1796121281.sh	2468eb62a25f37f9	neutral	unreviewed		Show the terminal prompt and cursor in Foot's titlebar
+1796123140.sh	9881ead309c6370c	neutral	unreviewed		Show an unframed pulse icon in Activity Monitor's titlebar
+1796124612.sh	51b67695a66fcb81	neutral	unreviewed		Draw icon-set icons for local models and desktop AI apps
+1796126326.sh	0cbb49e099bec0c6	neutral	unreviewed		Redrawing app icons for newly added default and optional app icons
+1796127612.sh	cc352d8e43869e6e	neutral	unreviewed		Move the agent account dispatchers to ~/.local/state/omarchy
+1796128215.sh	c1fc8f176186f260	neutral	unreviewed		Enable alternate-screen rendering by default for Antigravity CLI
+1796159873.sh	b6423ea3f775248b	neutral	unreviewed		Enable Apple Silicon GPU support in btop
+1796163594.sh	58415ff480c93598	neutral	unreviewed		Play the Omarchy welcome tune the first time cliamp opens
+1796165559.sh	26c5be566ee62eac	arch-pacman	unreviewed		Switch NVIDIA 580xx machines on linux-omarchy from DKMS to prebuilt modules
+1796190364.sh	b02ee29127834f53	pkg-helpers	unreviewed		Enable Bluetooth device privacy so Xbox controllers keep their pairing
+1796207640.sh	c758221982bd1aed	arch-boot	unreviewed		Give a console keymap the XKB layout the boot splash types the disk password with, where the splash's migration skipped it
+1796213685.sh	ce06e615371e2419	neutral	unreviewed		Redraw the Cursor editor's icon as Grok Build's mark
+1796217165.sh	9c4b4d8bf2110407	neutral	unreviewed		Tune T2 Mac fan curve to stay quiet under bursty loads
+1796221423.sh	f904367a1893aabb	pkg-helpers	unreviewed		Give the HP OmniBook Ultra 14 working speakers and microphones
+1796229600.sh	de336e1b7b15e3fd	neutral	unreviewed		Select the V4L2 hardware video decoder in Chromium on Snapdragon laptops
+1796232342.sh	822e97ab49d6d68c	arch-pacman	unreviewed		Switch single-kernel linux-omarchy systems to the prebuilt Intel IPU7 modules
+1796247972.sh	e4a8d7d3a9a254f0	arch-pacman	unreviewed		Switch multi-kernel linux-omarchy NVIDIA systems from DKMS to prebuilt modules
+1796287624.sh	b2555aa4f4c413a6	arch-pacman	unreviewed		Switch Xbox controller support on linux-omarchy from xpadneo-dkms to the prebuilt, signed module
+1796291500.sh	5e51d63412b56f06	neutral	unreviewed		Swap stock Mesa and vulkan-asahi to mesa-aurora and vulkan-aurora for linux-aurora 7.3+
+1796291601.sh	81f9d7ef411a8175	arch-pacman	unreviewed		Move legacy Apple Silicon screen-share picker and voxtype builds to packaged builds
+1796292212.sh	f2cb95b4122008ce	pkg-helpers	unreviewed		Install and enable intel-lpmd on Arrow Lake-H Intel laptops
+1796296710.sh	8b920eaa040c3492	pkg-helpers	unreviewed		Install omarchy-boot-secure for opt-in UEFI Secure Boot
+1796300946.sh	4d5937023f398c31	arch-pacman	unreviewed		Make Bluetooth Xbox controllers work out of the box on linux-omarchy
+1796346000.sh	72e9b0135a8f7973	arch-boot	unreviewed		Disable Limine snapshot sync when Limine is not the active boot loader
+1796372353.sh	5264d8823325f04c	pkg-helpers	unreviewed		Install intel-lpmd wake-boost sleep hook on laptops with LP-E core confinement
+1796379325.sh	3f775006b58decdb	pkg-helpers	unreviewed		Install ROCm's GPU tools for AMD GPUs, so btop shows the GPU
