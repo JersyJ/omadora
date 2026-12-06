@@ -4,9 +4,9 @@
 # first boot went.
 #
 # Installs from the Fedora netinst ISO with a test kickstart (fedora/bin/kickstart
-# --test: no disk encryption, SDDM logs the test user in), using UEFI firmware.
+# --test: no disk encryption, greetd logs the test user in), using UEFI firmware.
 # Then boots the installed disk, waits for the self-test the kickstart adds
-# (failed units, SDDM, Hyprland and Quickshell processes, SELinux denials,
+# (failed units, the display manager, Hyprland and Quickshell processes, SELinux denials,
 # install log failures), prints it, and saves a screenshot of the screen.
 #
 # Needs qemu-system-x86_64, qemu-img, edk2-ovmf, bsdtar, python3, openssl and
@@ -22,7 +22,7 @@
 #                             (needs OVMF_VARS with Microsoft's keys enrolled at
 #                             $OMADORA_VM_SB_VARS)
 #   OMADORA_VM_PASSWORD_LOGIN=1  install and log in as on a laptop: encrypted
-#                             disk, no autologin, the password typed at SDDM.
+#                             disk, no autologin, the password typed at the login screen.
 #                             Then checks the login keyring is unlocked, changes
 #                             the password with passwd, reboots, logs in with
 #                             the new one and checks the keyring again

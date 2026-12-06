@@ -68,7 +68,7 @@ test/shell.d/region-refresh-boundary-test.sh         reads bin/omarchy-update-pa
 test/shell.d/upload-log-test.sh                      asserts an upload to logs.omarchy.org; Omadora saves the log in the home directory instead
 test/shell.d/boot-splash-hook-test.sh                etc/initcpio is excluded; Omadora keeps Plymouth in a dracut initramfs
 test/shell.d/boot-splash-session-test.sh             runs etc/initcpio/hooks/omarchy-splash, which is excluded; Omadora keeps Plymouth
-test/shell.d/system-login-test.sh                    omarchy-system-login (greetd) is excluded; Omadora keeps SDDM
+test/shell.d/system-login-test.sh                    Omadora's omarchy-system-login never writes initial_session and runs the greeter as greetd
 test/shell.d/boot-splash-layouts-test.sh             reads etc/mkinitcpio.conf.d, which is excluded
 test/shell.d/boot-backend-test.sh                    expects omarchy-refresh-limine to update Limine; the Fedora override is a no-op (GRUB)
 test/shell.d/sudoers-test.sh                         expects etc/sudoers.d/omarchy-theme-splash, which Omadora leaves out with the greetd splash

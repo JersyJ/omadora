@@ -6,12 +6,14 @@ socket, logs in on that console as the test user, runs each command given and
 prints its output, then powers the VM off. For debugging an install without
 reinstalling.
 
-Usage: fedora/tests/vm-console.py [--root] [--screenshot] [--sddm-login] 'command' ['command' ...]
+Usage: fedora/tests/vm-console.py [--root] [--screenshot] [--login] 'command' ['command' ...]
   --root        run the commands through sudo
   --screenshot  save the screen to <vm dir>/console-screen.png afterwards
-  --sddm-login  first log in at SDDM as a person would, typing the password on
-                the VM's keyboard (a --test-password-login install, which
-                reports the greeter and the session on the serial console)
+  --login       first log in at the login screen (greetd's, or SDDM's on an
+                older install) as a person would, typing the password on the
+                VM's keyboard (a --test-password-login install, which reports
+                the greeter and the session on the serial console).
+                --sddm-login is the same option, under its older name
 
 A command starting with @ acts on the VM's screen and keyboard instead:
   @type TEXT    type TEXT and Enter
@@ -108,14 +110,14 @@ def read_until(conn, patterns, timeout):
 
 def main():
     args = sys.argv[1:]
-    root = screenshot = sddm_login = False
-    while args and args[0] in ("--root", "--screenshot", "--sddm-login"):
+    root = screenshot = login = False
+    while args and args[0] in ("--root", "--screenshot", "--login", "--sddm-login"):
         if args[0] == "--root":
             root = True
         elif args[0] == "--screenshot":
             screenshot = True
         else:
-            sddm_login = True
+            login = True
         args = args[1:]
     if not args:
         sys.exit(__doc__)
@@ -155,9 +157,9 @@ def main():
                 sys.exit("no LUKS passphrase prompt on the serial console within 3 minutes")
             conn.sendall(LUKS.encode() + b"\r")
 
-        if sddm_login:
+        if login:
             if "=== OMADORA GREETER" not in read_until(conn, [r"=== OMADORA GREETER"], 300):
-                sys.exit("SDDM's greeter did not start within 5 minutes")
+                sys.exit("the login screen did not start within 5 minutes")
             # The greeter process starts before its QML has the password field.
             for attempt in range(3):
                 time.sleep(15)
@@ -165,8 +167,8 @@ def main():
                 if "=== OMADORA SESSION" in read_until(conn, [r"=== OMADORA SESSION"], 60):
                     break
             else:
-                sys.exit("no session after typing the password at SDDM three times")
-            print("Logged in at SDDM.")
+                sys.exit("no session after typing the password at the login screen three times")
+            print("Logged in at the login screen.")
             # Let the desktop start before the serial login below.
             time.sleep(60)
 

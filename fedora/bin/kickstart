@@ -25,11 +25,12 @@
 #                            installed omarchy files, to test local changes
 #                            without rebuilding the packages
 #   --test                   for fedora/tests/vm-install.sh only: no disk
-#                            encryption, SDDM logs the user straight in, and a
-#                            self-test reports to the serial console
+#                            encryption, greetd logs the user straight in
+#                            (test only: Omadora never does), and a self-test
+#                            reports to the serial console
 #   --test-password-login    with --test: log in as on a laptop instead, with
 #                            the disk encrypted (needs --luks-passphrase) and
-#                            the password typed at SDDM; the LUKS prompt also
+#                            the password typed at the login screen; the LUKS prompt also
 #                            goes to the serial console, which reports when the
 #                            greeter and the user's session are up
 
@@ -181,6 +182,11 @@ curl -sf "$overlay" | tar -xz -C /tmp/omadora-overlay
 tree=\$(echo /tmp/omadora-overlay/omarchy-*)
 install -m 0755 "\$tree"/bin/* /usr/bin/
 cp -a "\$tree"/install "\$tree"/themes "\$tree"/migrations "\$tree"/shell "\$tree"/default "\$tree"/config /usr/share/omarchy/
+# omarchy-settings' /etc pieces the login screen needs: PAM services, unit
+# drop-ins and sudoers rules.
+cp -a "\$tree"/etc/pam.d/. /etc/pam.d/
+cp -a "\$tree"/etc/systemd/system/. /etc/systemd/system/
+install -m 0440 "\$tree"/etc/sudoers.d/* /etc/sudoers.d/
 install -m 0644 "\$tree"/fedora/pkg.sh /usr/share/omarchy/fedora/pkg.sh
 install -m 0644 "\$tree"/fedora/packages/map.tsv /usr/share/omarchy/fedora/packages/map.tsv
 ln -sfn chromium-browser /usr/bin/chromium
@@ -254,7 +260,9 @@ echo "--- failed units:"
 systemctl --failed --no-legend --plain
 echo "--- failed user units (@USER@):"
 systemctl --machine=@USER@@.host --user --failed --no-legend --plain 2>&1 | head -n 20
-echo "--- sddm: $(systemctl is-active sddm)"
+echo "--- display manager: $(readlink /etc/systemd/system/display-manager.service) $(systemctl is-active display-manager)"
+echo "--- greetd config:"
+grep -v '^#' /etc/greetd/config.toml 2>/dev/null | grep .
 echo "--- sessions:"
 loginctl list-sessions --no-legend
 echo "--- processes:"
@@ -269,10 +277,12 @@ echo "--- login keyring locked: $(busctl --machine=@USER@@.host --user get-prope
 echo "--- gnome-keyring PAM messages:"
 journalctl -b --no-pager -o short-monotonic | grep 'gkr-pam' | cut -c1-240
 echo "--- packages:"
-rpm -q omarchy omarchy-settings omadora-repos hyprland quickshell sddm kernel
+rpm -q omarchy omarchy-settings omadora-repos hyprland quickshell greetd sddm kernel
 echo "--- wayland sessions: $(ls /usr/share/wayland-sessions /usr/local/share/wayland-sessions 2>/dev/null | tr '\n' ' ')"
-echo "--- sddm log:"
-journalctl -b -u sddm --no-pager -o cat | tail -n 30 | cut -c1-240
+echo "--- display manager log:"
+journalctl -b -u greetd -u sddm --no-pager -o cat | tail -n 20 | cut -c1-240
+echo "--- greeter log:"
+journalctl -b -t omarchy-greeter --no-pager -o cat | tail -n 20 | cut -c1-240
 echo "--- @USER@'s journal:"
 journalctl -b _UID="$(id -u @USER@)" --no-pager -o short-monotonic | tail -n 40 | cut -c1-240
 echo "--- errors in this boot's journal:"
@@ -284,13 +294,14 @@ TEST
   if (( password_login )); then
     sed "s/@USER@/$user/g" <<'TEST'
 
-# Password login: tell the test on the serial console when SDDM's greeter is
-# up (so it can type the password) and when the user's session started.
+# Password login: tell the test on the serial console when the login screen
+# is up (so it can type the password) and when the user's session started.
 cat >/usr/local/sbin/omadora-test-watch <<'SCRIPT'
 #!/bin/bash
 # Opened per message: the serial getty hangs the line up when it starts, which
 # cuts off a descriptor opened before it.
-until pgrep -f sddm-greeter >/dev/null; do sleep 2; done
+# greetd's greeter: Quickshell on default/splash/ui/greeter.qml, as greetd.
+until pgrep -u greetd -f 'ui/greeter\.qml' >/dev/null; do sleep 2; done
 echo "=== OMADORA GREETER" >/dev/ttyS0
 until loginctl list-sessions --no-legend | awk '$3 == "@USER@" && $4 == "seat0"' | grep -q .; do sleep 2; done
 echo "=== OMADORA SESSION" >/dev/ttyS0
@@ -300,7 +311,7 @@ chmod 0755 /usr/local/sbin/omadora-test-watch
 cat >/etc/systemd/system/omadora-test-watch.service <<'UNIT'
 [Unit]
 Description=Omadora VM test: report the greeter and the login
-After=sddm.service
+After=display-manager.service
 
 [Service]
 Type=simple
@@ -317,11 +328,13 @@ TEST
     sed "s/@USER@/$user/g" <<'TEST'
 
 # Autologin: log straight into the Omarchy session and report once the
-# desktop had time to start.
-cat >/etc/sddm.conf.d/90-omadora-test-autologin.conf <<'CONF'
-[Autologin]
-User=@USER@
-Session=omarchy.desktop
+# desktop had time to start. Test only: omarchy-system-login never writes an
+# initial_session on Omadora, so the test adds one to the file it wrote.
+cat >>/etc/greetd/config.toml <<'CONF'
+
+[initial_session]
+command = "/usr/share/omarchy/default/splash/login-session"
+user = "@USER@"
 CONF
 
 cat >/etc/systemd/system/omadora-selftest.service <<'UNIT'
@@ -338,7 +351,7 @@ ExecStart=/usr/local/sbin/omadora-selftest --serial
 WantedBy=graphical.target
 UNIT
 systemctl enable omadora-selftest.service
-restorecon -RF /etc/sddm.conf.d /etc/systemd/system /usr/local/sbin
+restorecon -RF /etc/greetd /etc/systemd/system /usr/local/sbin
 %end
 TEST
   fi

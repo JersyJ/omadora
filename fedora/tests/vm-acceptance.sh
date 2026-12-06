@@ -7,7 +7,7 @@
 # VM, never on a workstation.
 #
 # Needs a VM installed with OMADORA_VM_PASSWORD_LOGIN=1 (fedora/tests/vm-install.sh):
-# it logs in at SDDM, copies test/ from HEAD into the VM over the VM's host
+# it logs in at the login screen, copies test/ from HEAD into the VM over the VM's host
 # network, runs the suite, and brings the log and screenshots back to
 # <workdir>/acceptance/. Fails when a test file fails that
 # fedora/tests/acceptance-expected-failures.txt does not list, or a listed one
@@ -53,7 +53,7 @@ trap 'kill "$server" 2>/dev/null || true' EXIT
 # The suite runs from the serial console, outside the session, so take the
 # session's desktop name: Omadora's MIME defaults are Hyprland's own list.
 info "Logging in and running upstream's acceptance suite in the VM"
-OMADORA_VM_COMMAND_TIMEOUT=4000 "$FEDORA_DIR/tests/vm-console.py" --sddm-login \
+OMADORA_VM_COMMAND_TIMEOUT=4000 "$FEDORA_DIR/tests/vm-console.py" --login \
   "rm -rf ~/omarchy-tests ~/acceptance; mkdir -p ~/acceptance; curl -sf http://10.0.2.2:$port/tests.tar.gz | tar -xz -C ~" \
   "cd ~/omarchy-tests && XDG_CURRENT_DESKTOP=Hyprland OMARCHY_ACCEPTANCE_SUDO_PASSWORD='$password' OMARCHY_ACCEPTANCE_DIR=\$HOME/acceptance timeout 3900 test/acceptance >\$HOME/acceptance/suite.log 2>&1; cd ~" \
   "tar -czf /tmp/acceptance.tgz -C ~/acceptance . && curl -sf -T /tmp/acceptance.tgz http://10.0.2.2:$port/acceptance.tgz" >"$out/console.log"
