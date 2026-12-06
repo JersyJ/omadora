@@ -32,3 +32,10 @@ install/login/greetd.sh  # enables greetd; fedora/overrides/install/login/all.sh
 bin/omarchy-system-login  # writes greetd's config.toml; Omadora keeps SDDM
 bin/omarchy-update-boot-splash  # rebuilds mkinitcpio images for upstream's boot splash; Fedora uses dracut and Plymouth
 etc/sudoers.d/omarchy-theme-splash  # passwordless rule for the greetd splash colour helper; Omadora keeps SDDM and Plymouth on this branch
+default/splash/answer             # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
+default/splash/ui-launch          # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
+default/splash/stop               # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
+default/splash/plymouth           # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
+default/splash/power-button       # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
+default/splash/session            # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
+default/splash/sway.conf          # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
