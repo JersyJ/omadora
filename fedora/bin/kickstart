@@ -265,6 +265,10 @@ echo "--- greetd config:"
 grep -v '^#' /etc/greetd/config.toml 2>/dev/null | grep .
 echo "--- sessions:"
 loginctl list-sessions --no-legend
+echo "--- @USER@'s seat session:"
+for session in $(loginctl list-sessions --no-legend | awk '$3 == "@USER@" && $4 == "seat0" { print $1 }'); do
+  loginctl show-session "$session" -p Type -p Desktop -p Class -p Service
+done
 echo "--- processes:"
 pgrep -a -f 'Hyprland|start-hyprland|quickshell|uwsm' | cut -c1-160
 echo "--- selinux: $(getenforce)"
