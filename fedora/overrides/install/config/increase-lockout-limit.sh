@@ -5,5 +5,4 @@
 # from /etc/security/faillock.conf, which omarchy-settings installs.
 # omadora-authselect does that, and also selects Intune Portal's profile,
 # which the installer's own authselect step may have replaced.
-# Omadora has no SDDM autologin, so upstream's sddm-autologin change is moot.
 /usr/libexec/omadora/omadora-authselect

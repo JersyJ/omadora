@@ -43,6 +43,7 @@ boot_kernels() {
 restore() {
   local requested=$1 root_name booted number snapshot device top stamp child kernel boot_kernel=""
 
+  echo "Restoring system snapshot..."
   root_name=$(awk '$2 == "/" && $3 == "btrfs" { n = split($4, o, ","); for (i = 1; i <= n; i++) if (o[i] ~ /^subvol=/) { sub(/^subvol=\/?/, "", o[i]); print o[i] } }' /etc/fstab)
   if [[ -z $root_name ]]; then
     echo "Error: / is not a named btrfs subvolume in /etc/fstab, so there is nothing to swap." >&2
