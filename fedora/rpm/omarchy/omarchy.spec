@@ -46,10 +46,10 @@ Requires:       xorg-x11-server-Xwayland
 # omarchy-update records the update with script(1), which Arch ships in
 # util-linux and Fedora in a subpackage
 Requires:       util-linux-script
-# Omadora keeps SDDM and Plymouth, so not the PKGBUILD's greetd, sway, seatd,
-# wlroots0.20 and inotify-tools: they run upstream's boot splash and login
-# screen. Of default/splash only the Plymouth shutdown handoff is used.
-Requires:       sddm
+# The login screen (default/splash/greeter) runs under greetd. Omadora keeps
+# Plymouth in a dracut initramfs, so not the PKGBUILD's sway, seatd,
+# wlroots0.20 and inotify-tools: they run upstream's initramfs boot splash.
+Requires:       greetd
 Requires:       xdg-desktop-portal-hyprland
 # Audio / auth / portal essentials
 Requires:       wireplumber

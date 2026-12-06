@@ -1,0 +1,26 @@
+Fedora fork: let the login screen use the scale in /etc/omadora/greeter-scale,
+as the SDDM login screen did (fedora/docs/DECISIONS.md).
+
+--- a/default/splash/greeter.lua
++++ b/default/splash/greeter.lua
+@@ -44,6 +44,20 @@
+   },
+ })
+ 
++-- Fedora fork: the login screen can match the desktop's monitor scale.
++-- Hyprland's "auto" picks 1.5 on a 14" 1920x1200 panel even when the desktop
++-- runs at 1.25, and the greeter runs as the greetd user, so it cannot read the
++-- user's monitors.lua. A scale in /etc/omadora/greeter-scale (e.g. 1.25)
++-- applies to every monitor here.
++local scale_file = io.open("/etc/omadora/greeter-scale", "r")
++if scale_file then
++  local scale = tonumber(scale_file:read("*l") or "")
++  scale_file:close()
++  if scale then
++    hl.monitor({ output = "", mode = "preferred", position = "auto", scale = scale })
++  end
++end
++
+ -- A monitor that took over the boot splash's last frame keeps it on screen
+ -- until the greeter's window (ui/Splash.qml) is opaque, as the desktop session
+ -- does for its startup cover (default/hypr/looknfeel.lua). A Hyprland without

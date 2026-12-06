@@ -130,11 +130,11 @@ github-copilot-cli	copilot	mise:copilot	no Fedora package; registry id (aqua:git
 gliff	gliff	ours	Spec: whelanh/omarchy-fedora (MIT)
 gnome-calculator	gnome-calculator	fedora	
 gnome-disk-utility	gnome-disk-utility	fedora	
-gnome-keyring	gnome-keyring gnome-keyring-pam	fedora	Fedora splits pam_gnome_keyring.so out; SDDM unlocks the login keyring and passwd updates its password with it
+gnome-keyring	gnome-keyring gnome-keyring-pam	fedora	Fedora splits pam_gnome_keyring.so out; the login screen (greetd) unlocks the login keyring and passwd updates its password with it
 gnome-themes-extra		drop	retired in Fedora; GTK3 ships Adwaita-dark built in (verify in Phase 2)
 google-chrome	google-chrome-stable	repo:google-chrome	Google's repository, a base one since Chrome is upstream's default browser (fedora/repos/google-chrome.repo)
 gpu-screen-recorder	gpu-screen-recorder	copr:arabianq/gpu-screen-recorder	
-greetd		drop	upstream 4.6.0's login screen daemon; Omadora keeps SDDM on this branch (greetd port evaluated separately)
+greetd	greetd	fedora	the login screen daemon (default/splash/greeter). Fedora's package runs the greeter as its own greetd user and ships the greetd PAM stack /etc/pam.d/omarchy-login includes
 grim	grim	fedora	
 grok-bot	grok-bot	repo:grok-bot	xAI's own signed repository (served by Cursor)
 grok-cli	grok	mise:grok	xAI's grok-bot repository has only grok-bot; registry id (http:grok), the id 1795441383 checks
@@ -373,7 +373,7 @@ rtkit	rtkit	fedora
 ruby	ruby	fedora	
 samsung-galaxy-book4-edge-14-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 satty	satty	copr:nett00n/hyprland	
-sddm	sddm	fedora	
+sddm	sddm	fedora	no longer installed: greetd is the login screen (1795834060 replacement leaves an installed SDDM in place, disabled)
 seatd		drop	runs only upstream's initramfs boot splash (etc/initcpio, excluded); Omadora keeps Plymouth
 signal-desktop	org.signal.Signal	flatpak	no maintained COPR
 signed	signed	ours	Spec: whelanh/omarchy-fedora (MIT)

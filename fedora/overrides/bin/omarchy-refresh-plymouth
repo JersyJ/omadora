@@ -4,7 +4,7 @@
 # omarchy:requires-sudo=true
 
 # Fedora fork: restored from 4.6.0-rc1, which upstream 4.6.0 removed with
-# Plymouth's unlock screen and SDDM. Omadora keeps both.
+# Plymouth's unlock screen and SDDM. Omadora keeps Plymouth.
 
 # Reuse the fixed-file publisher so root never resolves the source checkout or
 # follows a destination symlink while restoring the packaged assets.

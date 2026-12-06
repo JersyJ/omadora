@@ -64,7 +64,7 @@ for extra in "${extras[@]}"; do
   commands+=("$session; printf '%s\\n' '$password' | sudo -S -v -p ''; if timeout 1200 omarchy-pkg-add $name >/tmp/extra-$name-install.log 2>&1; then if $test_line; then echo \"EXTRA $name ok\"; else echo \"EXTRA $name installed, check failed\"; tail -n 5 /tmp/extra-$name.log 2>/dev/null; fi; else echo \"EXTRA $name did not install\"; tail -n 8 /tmp/extra-$name-install.log; fi")
 done
 
-OMADORA_VM_COMMAND_TIMEOUT=1800 "$FEDORA_DIR/tests/vm-console.py" --sddm-login "${commands[@]}" "@shot extras-last" | tee "$work/extras.log" | grep -av '^[$#] ' | grep -aoE 'EXTRA .*|^  .*' || true
+OMADORA_VM_COMMAND_TIMEOUT=1800 "$FEDORA_DIR/tests/vm-console.py" --login "${commands[@]}" "@shot extras-last" | tee "$work/extras.log" | grep -av '^[$#] ' | grep -aoE 'EXTRA .*|^  .*' || true
 
 # Terminal replies can precede a marker on its line, so markers match anywhere;
 # vm-console's echo of each command ("$ ...") holds the marker text too.

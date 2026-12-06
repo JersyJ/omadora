@@ -23,19 +23,15 @@ etc/tmpfiles.d/linux-modules-cleanup.conf  # Arch's kernel-modules-hook; dnf kee
 default/boot/pacman               # mkinitcpio pacman hooks for the systemd-boot backend; Fedora boots GRUB2 with dracut
 default/initcpio                  # mkinitcpio hooks; Fedora builds its initramfs with dracut
 etc/NetworkManager/conf.d/omarchy-connectivity.conf  # probes ping.omacom.io; Omadora keeps Fedora's connectivity check (NetworkManager-config-connectivity-fedora, patch 0020)
-etc/pam.d/greetd-greeter  # greetd's login screen PAM service; Omadora keeps SDDM on this branch
-etc/pam.d/omarchy-login  # PAM service for the sessions greetd starts; Omadora keeps SDDM
-etc/systemd/system/greetd.service.d  # greetd drop-ins; Omadora's SDDM copies are in fedora/overrides/etc/systemd/system/sddm.service.d
-etc/systemd/system/omarchy-splash-hold.service  # keeps the initramfs boot splash on screen; Omadora keeps Plymouth in a dracut initramfs
+etc/pam.d/greetd-greeter  # includes the user login stack for the greeter user; Fedora's greetd ships its own greetd-greeter (pam_permit, pam_systemd), and Plymouth writes no splash progress for it to remove
+etc/systemd/system/omarchy-splash-hold.service  # keeps the initramfs boot splash on screen; Omadora keeps Plymouth in a dracut initramfs, which quits before greetd starts
 etc/initcpio  # mkinitcpio hooks for upstream's boot splash; Fedora builds its initramfs with dracut and keeps Plymouth
-install/login/greetd.sh  # enables greetd; fedora/overrides/install/login/all.sh runs sddm.sh instead
-bin/omarchy-system-login  # writes greetd's config.toml; Omadora keeps SDDM
 bin/omarchy-update-boot-splash  # rebuilds mkinitcpio images for upstream's boot splash; Fedora uses dracut and Plymouth
-etc/sudoers.d/omarchy-theme-splash  # passwordless rule for the greetd splash colour helper; Omadora keeps SDDM and Plymouth on this branch
-default/splash/answer             # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
-default/splash/ui-launch          # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
-default/splash/stop               # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
-default/splash/plymouth           # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
-default/splash/power-button       # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
-default/splash/session            # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
-default/splash/sway.conf          # upstream's initramfs splash (busybox ash and its sway), which Omadora leaves out; its #!/usr/bin/ash would make omarchy-settings require ash
+default/splash/answer        # the initramfs boot splash's scripts (busybox ash, run by etc/initcpio, excluded); Omadora keeps Plymouth. Shipped, they make omarchy-settings require /usr/bin/ash
+default/splash/hold          # run only by omarchy-splash-hold.service (excluded)
+default/splash/plymouth      # the initramfs boot splash's plymouth stand-in (etc/initcpio, excluded)
+default/splash/power-button  # the initramfs boot splash's power button handler (etc/initcpio, excluded)
+default/splash/session       # the initramfs boot splash's sway session (etc/initcpio, excluded)
+default/splash/stop          # stops the initramfs boot splash (etc/initcpio, excluded)
+default/splash/sway.conf     # the initramfs boot splash's sway config; sway is not installed
+default/splash/ui-launch     # starts the initramfs boot splash's Quickshell (etc/initcpio, excluded)
