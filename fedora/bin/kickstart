@@ -177,7 +177,7 @@ $( [[ -n $overlay ]] && cat <<OVERLAY
 # Test only: the local tree replaces the packaged omarchy files.
 set -euo pipefail
 mkdir -p /tmp/omadora-overlay
-curl -sf "$overlay" | tar -xz -C /tmp/omadora-overlay
+curl -sf "$overlay" | tar -xz --no-same-owner -C /tmp/omadora-overlay
 tree=\$(echo /tmp/omadora-overlay/omarchy-*)
 install -m 0755 "\$tree"/bin/* /usr/bin/
 cp -a "\$tree"/install "\$tree"/themes "\$tree"/migrations "\$tree"/shell "\$tree"/default "\$tree"/config /usr/share/omarchy/
@@ -185,6 +185,9 @@ install -m 0644 "\$tree"/fedora/pkg.sh /usr/share/omarchy/fedora/pkg.sh
 install -m 0644 "\$tree"/fedora/packages/map.tsv /usr/share/omarchy/fedora/packages/map.tsv
 ln -sfn chromium-browser /usr/bin/chromium
 install -m 0644 "\$tree"/fedora/compat/chromium.desktop /usr/share/applications/chromium.desktop
+# cp -a keeps the files' /tmp label (tmp_t), which confined services such as
+# a display manager may not read: give them the labels packaged files get.
+restorecon -R /usr/bin /usr/share/omarchy /usr/share/applications /etc
 echo "Overlaid \$(cat "\$tree"/version) from $overlay"
 %end
 
