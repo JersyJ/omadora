@@ -80,7 +80,7 @@ Provides:       omarchy-security-functions = %{version}-%{release}
 %description
 Everything that has to be on the system before the omarchy package and before
 the first user is created: /etc/skel defaults, /etc drop-ins, systemd user
-units, fonts, the Plymouth and SDDM themes, branding, the debug helpers, and
+units, fonts, the Plymouth theme, the login screen's PAM service, branding, the debug helpers, and
 the temporary passwordless-sudo helper with its boot-time cleanup.
 
 %prep
@@ -206,11 +206,8 @@ install -d "$share/default"
 cp -a default/. "$share/default/"
 install -D -m 0644 default/snapper/root %{buildroot}%{_sysconfdir}/snapper/config-templates/omarchy
 
-# SDDM theme and session. Fedora packages may not install to /usr/local, so the
-# session goes to /usr/share/wayland-sessions, which SDDM reads as well.
-install -d %{buildroot}%{_datadir}/sddm/themes
-cp -a default/sddm/omarchy %{buildroot}%{_datadir}/sddm/themes/
-install -m 0644 default/sddm/hyprland.lua %{buildroot}%{_datadir}/sddm/hyprland.lua
+# The session entry. Fedora packages may not install to /usr/local, so it goes
+# to /usr/share/wayland-sessions. The login screen starts default/splash/login-session.
 install -D -m 0644 default/wayland-sessions/omarchy.desktop %{buildroot}%{_datadir}/wayland-sessions/omarchy.desktop
 
 # Plymouth theme.
@@ -307,7 +304,7 @@ CIL
 # some launchers have spaces in their names.
 cd %{buildroot}
 {
-  for dir in %{_datadir}/omarchy %{_datadir}/sddm/themes/omarchy %{_datadir}/plymouth/themes/omarchy \
+  for dir in %{_datadir}/omarchy %{_datadir}/plymouth/themes/omarchy \
              %{_datadir}/fonts/omarchy %{_libexecdir}/omadora; do
     echo "\"$dir\""
   done
@@ -322,7 +319,7 @@ cd %{buildroot}
     esac
   done
   find ./usr \( -type f -o -type l \) -printf '/usr/%%P\n' | sort | grep -v \
-    -e '^%{_datadir}/omarchy/' -e '^%{_datadir}/sddm/themes/omarchy/' -e '^%{_datadir}/plymouth/themes/omarchy/' \
+    -e '^%{_datadir}/omarchy/' -e '^%{_datadir}/plymouth/themes/omarchy/' \
     -e '^%{_datadir}/fonts/omarchy/' -e '^%{_libexecdir}/omadora/' | sed 's/.*/"&"/'
 } >%{_builddir}/omarchy-settings.files
 cd -

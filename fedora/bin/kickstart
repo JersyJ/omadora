@@ -215,10 +215,10 @@ dracut --force --regenerate-all
 
 systemctl set-default graphical.target
 
-# SDDM's Omarchy theme has no user field: it logs in the last user. Record the
-# new one, as upstream's first-boot owner setup does, or the first login fails.
-mkdir -p /var/lib/sddm
-printf '[Last]\nSession=omarchy.desktop\nUser=%s\n' $user >/var/lib/sddm/state.conf
+# The login screen has only a password field, for one user: name the new one,
+# as upstream's first-boot owner setup does. Omadora's omarchy-system-login
+# never turns on autologin: the password unlocks the login keyring.
+omarchy-system-login $user
 
 # Trust the repositories' signing keys now: the first unattended security
 # update may run before anyone runs dnf by hand (omadora-repos' import-keys).

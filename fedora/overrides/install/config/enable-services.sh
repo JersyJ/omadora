@@ -8,8 +8,7 @@
 # linux-modules-cleanup.service has no Fedora counterpart (kernel-install
 # removes old modules with their kernel). omarchy-shutdown-ramfs.timer starts
 # mkinitcpio's shutdown-ramfs generation; Fedora's dracut-shutdown.service
-# unpacks the existing initramfs at shutdown and builds nothing. Omadora keeps
-# SDDM as its login screen instead of upstream's greetd.
+# unpacks the existing initramfs at shutdown and builds nothing.
 systemctl enable \
   cups.socket \
   cups.path \
@@ -18,7 +17,6 @@ systemctl enable \
   systemd-resolved.service \
   NetworkManager.service \
   power-profiles-daemon.service \
-  sddm.service \
   systemd-oomd.service
 
 # Don't let network-online.target hold up graphical.target waiting for
