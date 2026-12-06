@@ -50,7 +50,7 @@ For each new migration, also check a fresh install. A fresh install marks all sh
 
 - **Arch-only references:** compare `fedora/bin/port-status --list` with the output on `main`. A new file needs an override, a patch, or a reason why it never runs.
 - **omarchy-pkgs:**
-  1. In a clone of omacom/omarchy-pkgs, run `git log <PKGS_COMMIT>..origin/master -- pkgbuilds/omarchy-dev pkgbuilds/omarchy-settings-dev`. Copy the packaging changes into `fedora/rpm/omarchy*/`.
+  1. In a clone of omacom/omarchy-pkgs, run `git log <PKGS_COMMIT>..origin/master -- pkgbuilds/omarchy pkgbuilds/omarchy-settings pkgbuilds/omarchy-dev pkgbuilds/omarchy-settings-dev` (a release pin uses the first two). Copy the packaging changes into `fedora/rpm/omarchy*/`.
   2. Run `fedora/bin/recipe-status`. Port each recipe whose PKGBUILD changed (usually a version and checksums).
   3. Run `fedora/bin/bump-pkgs-commit <omarchy-pkgs commit>`. This moves the pin, each recipe's `pkgs_commit` and the checksums.
   4. `fedora/bin/recipe-status --check` must pass.

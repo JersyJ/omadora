@@ -10,6 +10,7 @@ Each row gives the decision date. `RESEARCH.md` has the evidence for the 2026-10
 | Hardware | HP ZBook 8 G2i 14" only (2026-10-12) | `HARDWARE.md` |
 | NVIDIA | Not supported. All NVIDIA packages are removed. RPM Fusion supplies only codecs and Steam (2026-10-12) | The company buys the ZBook without the RTX PRO 500. No akmod, MOK or Secure Boot signing work |
 | Boot loader | GRUB2, snapper and grub-btrfs. No Limine (2026-10-12) | Fedora has no Limine package. Limine needs Secure Boot off or keys per machine. GRUB keeps Secure Boot, TPM2 unlock and fwupd |
+| Login screen and boot splash | Keep SDDM and Plymouth with dracut, as tested, instead of upstream 4.6.0's greetd login screen and initramfs boot splash (2026-12-06). Omadora carries the SDDM theme and Plymouth commands upstream deleted | The splash is built for Arch's mkinitcpio and asks for the LUKS passphrase itself; on Fedora, systemd-cryptsetup in dracut asks. The greetd login is evaluated on its own branch first |
 | Kernel parameters | `omarchy-boot-cmdline` sets its named groups with grubby, `/etc/kernel/cmdline` and `GRUB_CMDLINE_LINUX`; `omarchy-boot-rebuild` runs dracut. The GPU memory raise (`ttm.pages_limit`) applies to the ZBook (2026-11-28) | Upstream's API knows only Limine and systemd-boot |
 | Initramfs | dracut (2026-10-12) | Fedora default. Omarchy's mkinitcpio drop-ins become dracut configuration |
 | Firewall | firewalld (2026-10-12) | Fedora's default. Fedora's ufw is 0.35, and `ufw-docker` has no package. Cost: 1 override (`install/config/firewall.sh`) and 4 patches |
