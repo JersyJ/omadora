@@ -72,6 +72,7 @@ test/shell.d/system-login-test.sh                    Omadora's omarchy-system-lo
 test/shell.d/boot-splash-layouts-test.sh             reads etc/mkinitcpio.conf.d, which is excluded
 test/shell.d/boot-backend-test.sh                    expects omarchy-refresh-limine to update Limine; the Fedora override is a no-op (GRUB)
 test/shell.d/sudoers-test.sh                         expects etc/sudoers.d/omarchy-theme-splash, which Omadora leaves out with the greetd splash
+test/shell.d/boot-splash-answer-test.sh              reads default/splash/plymouth, which Omadora leaves out with the initramfs splash
 
 # Flaky upstream tests: they fail at random on Arch too. Fixes come with syncs.
 test/shell.d/system-sleep-ownership-migration-test.sh  flaky: picks the first of several keyboard-backlight quarantine backups (random mktemp names), so it fails about one run in three
