@@ -119,4 +119,6 @@ Each row gives the decision date. `RESEARCH.md` has the evidence for the 2026-10
 
 ## Open
 
-Nothing.
+| Topic | Status | What a port needs |
+| --- | --- | --- |
+| Upstream's boot splash (4.6.0, `docs/boot-splash.md`) | Deferred until it matures upstream (2026-12-06). Plymouth stays for the boot and the LUKS prompt. Revisit after a later upstream release fixes the limits in `docs/boot-splash.md`, and only together with the greetd login screen, which it hands over to | A dracut module in place of the mkinitcpio hook (`etc/initcpio`), with sway, seatd, Quickshell and Qt in the initramfs (about 135 MiB per kernel, so about 400 MiB more in `/boot` for three kernels); a systemd password agent, since systemd-cryptsetup asks for the LUKS passphrase rather than Arch's `encrypt` hook calling `plymouth ask-for-password`; the busybox `ash` scripts in `default/splash/` run by bash; a console fallback when the splash fails. Fedora's wlroots lacks Omarchy's multi-GPU copy patch. Needs VM tests with LUKS, Secure Boot and TPM unlock. Excluded today in `fedora/build/exclude.txt`; migration 1795834060's splash part is not ported |
