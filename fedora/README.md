@@ -51,7 +51,7 @@ Do not edit files outside `fedora/`, `.copr/`, `.github/workflows/` and `.github
 | `tests/rpm.sh` | CI | Build and install `omarchy`, `omarchy-settings` and `omadora-repos`, then run the package helpers |
 | `tests/repos-check.sh` | CI, weekly (`.github/workflows/fedora-repos-check.yml`) | Compare repository signing keys with the published keys; check COPR activity and readiness for the next release |
 | `tests/vm-install.sh` | Local VM | Install Omadora from the netinst ISO and report the first boot. `OMADORA_VM_PASSWORD_LOGIN=1` logs in as on a laptop and checks the login keyring across a `passwd` change |
-| `tests/vm-password-login.sh` | Local VM | Unlock the disk, log in at SDDM, change the password, reboot, log in again; check the login keyring each time |
+| `tests/vm-password-login.sh` | Local VM | Unlock the disk, log in at the login screen, change the password, reboot, log in again; check the login keyring and the lock screen |
 | `tests/vm-acceptance.sh` | Local VM | Run upstream's graphical acceptance suite in the desktop session. Expected failures and reasons: `tests/acceptance-expected-failures.txt` |
 | `tests/vm-update.sh` | Local VM | Run `omarchy update` on a VM from the previous sync; check the version moved, with no failed units or SELinux denials |
 | `tests/vm-extras.sh` | Local VM | Install each optional extra with Omarchy's package command; check that each starts |

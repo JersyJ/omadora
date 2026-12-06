@@ -47,7 +47,7 @@ Intune checks these items continuously. If one check fails, the device is non-co
 | 2026-10-13 | VM | The RHEL 10 packages install with no missing libraries, use `webkitgtk6.0` 2.54.1, and show the sign-in window |
 | 2026-10-14 | ZBook | All packages installed. `mdatp` waits for its license |
 
-> **NOTE:** Before enrollment, `pam_intune` writes messages at console and SSH logins: "Failed to process authtok" and "No authtok available; password policies will fail". SDDM logins and `passwd` work. After enrollment, check that these messages stop.
+> **NOTE:** Before enrollment, `pam_intune` writes messages at console and SSH logins: "Failed to process authtok" and "No authtok available; password policies will fail". Logins at the login screen (SDDM until 2026-12-06, now greetd through system-auth) and `passwd` work. After enrollment, check that these messages stop.
 
 ## Enrollment
 
@@ -69,7 +69,7 @@ After enrollment:
 
 | Topic | Requirement | Omadora |
 | --- | --- | --- |
-| Secret storage | Intune keeps its tokens in the default secret service. The keyring password must agree with the account password. Another secret service later breaks enrollment | GNOME Keyring. The SDDM password unlocks the login keyring, and `passwd` changes both (tested 2026-10-13) |
+| Secret storage | Intune keeps its tokens in the default secret service. The keyring password must agree with the account password. Another secret service later breaks enrollment | GNOME Keyring. The password typed at greetd's login screen unlocks the login keyring through `pam_gnome_keyring` in Fedora's greetd PAM stack (`/etc/pam.d/omarchy-login` includes it), and `passwd` changes both. No autologin. Tested with SDDM 2026-10-13; greetd to be tested (`tests/vm-password-login.sh`) |
 | Polkit prompt | Intune asks for the password through polkit. The guide says the prompt does not show on i3 or Sway | Omarchy's Quickshell polkit agent shows the prompt (tested 2026-10-12) |
 | Login shell | Root policies are not applied if the shell is zsh | Omarchy uses bash |
 | Passwordless sudo | The guide discourages it for daily use | Omarchy's NOPASSWD rules stay (2026-10-12) |
