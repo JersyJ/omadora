@@ -1,4 +1,4 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-local-ai (0.16.1-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-local-ai (0.22.0-1).
 #
 # A Python engine (standard library only) and the recipe catalog it reads from
 # its own install directory, so the two ship as one tree under
@@ -17,8 +17,8 @@
 %global __brp_python_bytecompile %{nil}
 
 Name:           omarchy-local-ai
-Version:        0.16.1
-Release:        1.1%{?dist}
+Version:        0.22.0
+Release:        1%{?dist}
 Summary:        Run open models locally for Omarchy's coding agents, with curated recipes per machine
 License:        MIT
 URL:            https://github.com/omacom/omarchy-local-ai
@@ -66,6 +66,9 @@ ln -s ../share/%{name}/omarchy-local-ai %{buildroot}%{_bindir}/%{name}
 %{_datadir}/%{name}
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.22.0-1
+- Update to 0.22.0, mirroring omarchy-pkgs; both Fedora patches remade.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.16.1-1.1
 - Raise the GPU memory limit on the GRUB command line through
   omarchy-boot-cmdline.

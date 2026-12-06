@@ -1,4 +1,4 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/fantasi (0.3.0-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/fantasi (0.3.4-1).
 #
 # One Fedora patch: a first-run test reads the fake engine's log as soon as
 # the file exists, which on COPR's busy builders is before the line it checks
@@ -7,7 +7,7 @@
 %global debug_package %{nil}
 
 Name:           fantasi
-Version:        0.3.0
+Version:        0.3.4
 Release:        1%{?dist}
 Summary:        Make and change images with Omarchy local image models
 License:        MIT
@@ -65,6 +65,10 @@ DESTDIR=%{buildroot} cmake --install build --prefix %{_prefix}
 %{_datadir}/icons/hicolor/scalable/apps/fantasi.svg
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.3.4-1
+- Update to the release pinned in omarchy-pkgs 8c263bce. Re-make the
+  first-run test patch, which 0.3.4 still needs.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.3.0-1
 - Package Fantasi for Omadora, mirroring the omarchy-pkgs PKGBUILD.
 - Wait for the download line in the first-run test, which raced on COPR.

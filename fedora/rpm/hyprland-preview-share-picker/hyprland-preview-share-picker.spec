@@ -1,13 +1,13 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/hyprland-preview-share-picker (0.3.0.r3.g07602ef-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/hyprland-preview-share-picker (0.3.1.r3.g90ee200-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
-# v0.3.0 plus WhySoBad/hyprland-preview-share-picker#30 (shm pool sizing).
-%global commit 07602efe7a65dcef5399e22c162edf9fc331c46d
+# v0.3.1 plus WhySoBad/hyprland-preview-share-picker#33 (custom output mode fallback).
+%global commit 90ee200c6876174e434fefa124a9ce9a721e01b1
 %global _protocols_commit 3a5c2bda1c1a4e55cc1330c782547695a93f05b2
 
 Name:           hyprland-preview-share-picker
-Version:        0.3.0.r3.g07602ef
+Version:        0.3.1.r3.g90ee200
 Release:        1%{?dist}
 Summary:        Hyprland share picker with window and monitor previews
 License:        MIT
@@ -33,7 +33,7 @@ rmdir lib/hyprland-protocols 2>/dev/null || true
 ln -s ../hyprland-protocols-%{_protocols_commit} lib/hyprland-protocols
 cat > build.rs <<'EOF'
 fn main() {
-    println!("cargo::rustc-env=GIT_VERSION=v0.3.0-r3-g07602ef");
+    println!("cargo::rustc-env=GIT_VERSION=v0.3.1-r3-g90ee200");
 }
 EOF
 
@@ -53,6 +53,10 @@ install -D -m 0644 schema.json %{buildroot}%{_datadir}/hyprland-preview-share-pi
 %{_datadir}/hyprland-preview-share-picker/schema.json
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.3.1.r3.g90ee200-1
+- Update to v0.3.1 plus the custom output mode fallback (omarchy-pkgs 8c263bce).
+  The PKGBUILD's conflict with the AUR -git package has no Fedora counterpart.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.3.0.r3.g07602ef-1
 - Update to v0.3.0 plus the shm pool sizing fix (omarchy-pkgs 78b5ca75).
 

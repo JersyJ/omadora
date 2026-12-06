@@ -9,7 +9,7 @@ omacom/fantasi takes it.
 
 --- a/tests/fantasi_tests.cpp
 +++ b/tests/fantasi_tests.cpp
-@@ -695,12 +695,14 @@
+@@ -737,12 +737,14 @@
          // Only an offer downloads, through the engine.
          models.download("h3");
          models.download("klein");

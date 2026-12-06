@@ -1,10 +1,10 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omawrite (0.7.8-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omawrite (0.7.9-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 
 Name:           omawrite
-Version:        0.7.8
+Version:        0.7.9
 Release:        1%{?dist}
 Summary:        Simple Markdown writing app built with Qt Quick
 License:        MIT AND OFL-1.1
@@ -45,6 +45,9 @@ install -D -m 0644 pkgbuild/omawrite.svg %{buildroot}%{_datadir}/icons/hicolor/s
 %{_datadir}/icons/hicolor/scalable/apps/omawrite.svg
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.7.9-1
+- Update to the release pinned in omarchy-pkgs 8c263bce.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.7.8-1
 - Update to the release pinned in omarchy-pkgs 78b5ca75: build with CMake
   and require qt6-qtwayland.

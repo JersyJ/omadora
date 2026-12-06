@@ -9,7 +9,7 @@
 
 Name:           omarchy-nvim
 Version:        2026.9.21
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pre-built LazyVim configuration with cached plugins
 License:        MIT
 URL:            https://github.com/LazyVim/LazyVim
@@ -96,11 +96,19 @@ mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
 cp -a "$PWD/starter-%{starter_commit}" "$XDG_CONFIG_HOME/nvim"
 rm -rf "$XDG_CONFIG_HOME/nvim/.git"
 
-# Omarchy's additions, verbatim from omarchy-pkgs (the PKGBUILD copies its
-# lua/, plugin/ and lazyvim.json the same way)
+# Omarchy's additions, verbatim from omarchy-pkgs, installed where the
+# PKGBUILD puts them
 recipe="$PWD/omarchy-pkgs-%{pkgs_commit}/pkgbuilds/omarchy-nvim"
-cp -r "$recipe/lua" "$recipe/plugin" "$XDG_CONFIG_HOME/nvim/"
-cp "$recipe/lazyvim.json" "$XDG_CONFIG_HOME/nvim/"
+nvim_config="$XDG_CONFIG_HOME/nvim"
+install -Dm644 "$recipe/options.lua" "$nvim_config/lua/config/options.lua"
+install -Dm644 "$recipe/remote_clipboard.lua" "$nvim_config/lua/config/remote_clipboard.lua"
+install -Dm644 "$recipe/all-themes.lua" "$nvim_config/lua/plugins/all-themes.lua"
+install -Dm644 "$recipe/disable-news-alert.lua" "$nvim_config/lua/plugins/disable-news-alert.lua"
+install -Dm644 "$recipe/lualine-transparent.lua" "$nvim_config/lua/plugins/lualine-transparent.lua"
+install -Dm644 "$recipe/omarchy-theme-hotreload.lua" "$nvim_config/lua/plugins/omarchy-theme-hotreload.lua"
+install -Dm644 "$recipe/snacks-animated-scrolling-off.lua" "$nvim_config/lua/plugins/snacks-animated-scrolling-off.lua"
+install -Dm644 "$recipe/transparency.lua" "$nvim_config/plugin/after/transparency.lua"
+install -Dm644 "$recipe/lazyvim.json" "$nvim_config/lazyvim.json"
 
 echo "Installing LazyVim plugins..."
 nvim --headless \
@@ -177,5 +185,9 @@ ln -s omarchy-nvim-setup %{buildroot}%{_bindir}/omarchy-nvim-refresh
 /etc/skel/.local/share/nvim
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.9.21-6
+- Follow omarchy-pkgs 8c263bce: the recipe's config files now sit flat in
+  pkgbuilds/omarchy-nvim and are installed to the same paths as before.
+
 * Mon Oct 12 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.9.21-5
 - Package for Omadora from omarchy-pkgs 87ed2a7e, based on kamm3r/omadora-pkg.

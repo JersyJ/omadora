@@ -1,4 +1,4 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/t3code-bin (0.1.12-1): the release
+# Mirrors omacom/omarchy-pkgs pkgbuilds/t3code-bin (0.1.13-1): the release
 # AppImage, unpacked under /usr/lib/t3code with Omarchy's launchers.
 # Not registered in COPR and "todo" in the package map: dropped from the extras for now (decided 2026-10-13).
 
@@ -9,7 +9,7 @@
 %global _build_id_links none
 
 Name:           t3code-bin
-Version:        0.1.12
+Version:        0.1.13
 Release:        1%{?dist}
 Summary:        Open-source control plane for coding agents
 License:        MIT
@@ -99,6 +99,9 @@ install -D -m 0644 "%{SOURCE3}" %{buildroot}%{_licensedir}/%{name}/LICENSE
 %{_datadir}/icons/hicolor/*/apps/t3code.png
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.1.13-1
+- Update to 0.1.13, mirroring omarchy-pkgs.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.1.12-1
 - Update to 0.1.12, following omarchy-pkgs; the release AppImage lost the
   version in its asset name.
