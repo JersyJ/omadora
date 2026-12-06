@@ -8,9 +8,11 @@ arch_name	fedora_names	source	note
 1password	1password	repo:1password	
 1password-cli	1password-cli	repo:1password	
 acer-aspire-16-ai-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+adwaita-cursors		drop	only the initramfs boot splash's pointer uses it (etc/initcpio/install/omarchy-splash, excluded); GTK already pulls Fedora's adwaita-cursor-theme
 aether	aether	ours	Spec: whelanh/omarchy-fedora (MIT)
 alacritty	alacritty	fedora	
 alsa-utils	alsa-utils	fedora	
+amdsmi	amdsmi	fedora	
 amp-cli	amp	mise:amp	registry amp (npm:@ampcode/cli); releases daily, so it needs mise's 24h cooldown off, which omadora_pkg_add sets (MISE_MINIMUM_RELEASE_AGE=0), as upstream's wrappers do
 amp-desktop-bin		todo	Amp ships only a .deb; would need a recipe in our COPR
 anduril-bluechip-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
@@ -78,12 +80,14 @@ docker-buildx	docker-buildx	fedora
 docker-compose	docker-compose	fedora	
 dosfstools	dosfstools	fedora	
 dotnet-runtime	dotnet-runtime-10.0	fedora	
+dotnet-runtime-9.0		drop	Fedora 45 ships only .NET 10; only the migration that removes Pinta's .NET 9 names it
 dropbox	nautilus-dropbox	repo:dropbox	includes the dropbox command, which fetches the daemon
 dropbox-cli	nautilus-dropbox	repo:dropbox	the dropbox command ships in nautilus-dropbox
 dua-cli	dua-cli	fedora	
 dust	du-dust	fedora	
 egl-wayland	egl-wayland	fedora	
 elsewhen		drop	now a built-in shell plugin (omarchy.elsewhen); migrations only remove the old package
+epic-games-launcher-bin	com.epicgames.launcher	flatpak	Flathub (unverified) wraps Epic's official EGLv2 .deb with umu; the installer's gtk-launch and settings paths miss the Flatpak's
 evince	evince	fedora	
 exfatprogs	exfatprogs	fedora	
 expac		drop	Arch-only tooling, no Fedora equivalent needed
@@ -116,6 +120,8 @@ freerdp	freerdp	fedora
 fuse3	fuse3	fedora	
 fwupd	fwupd	fedora	
 fzf	fzf	fedora	
+gamemode	gamemode	fedora	
+gamescope	gamescope	fedora	
 ghostscript	ghostscript	fedora	
 ghostty	ghostty	copr:mineiro/ghostty	dedicated COPR with a Fedora 45 build of the current release (scottames/ghostty has none yet)
 git	git	fedora	
@@ -128,6 +134,7 @@ gnome-keyring	gnome-keyring gnome-keyring-pam	fedora	Fedora splits pam_gnome_key
 gnome-themes-extra		drop	retired in Fedora; GTK3 ships Adwaita-dark built in (verify in Phase 2)
 google-chrome	google-chrome-stable	repo:google-chrome	Google's repository, a base one since Chrome is upstream's default browser (fedora/repos/google-chrome.repo)
 gpu-screen-recorder	gpu-screen-recorder	copr:arabianq/gpu-screen-recorder	
+greetd		drop	upstream 4.6.0's login screen daemon; Omadora keeps SDDM on this branch (greetd port evaluated separately)
 grim	grim	fedora	
 grok-bot	grok-bot	repo:grok-bot	xAI's own signed repository (served by Cursor)
 grok-cli	grok	mise:grok	xAI's grok-bot repository has only grok-bot; registry id (http:grok), the id 1795441383 checks
@@ -144,6 +151,7 @@ heroic-games-launcher-bin	com.heroicgameslauncher.hgl	flatpak	verified on Flathu
 hex-bin		todo	Anomaly publishes an RPM (hex) but no repository, and the only COPR (scottames/anomalyco) is marked personal use; needs a repack in our COPR like voxtype-bin
 hey-cli	hey	mise:hey-cli	no Fedora package; registry id (github:basecamp/hey-cli), the id 1795441383 checks
 hp-omnibook-3-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+hp-omnibook-ultra-14-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 hunk	hunk	mise:hunk	no Fedora package; registry id = aqua:modem-dev/hunk, the id 1795441383 checks; installed per user, updated by omarchy-update-mise
 hype	hype	ours	Spec: whelanh/omarchy-fedora (MIT)
 hyprland	hyprland	copr:nett00n/hyprland	versionlock to the Hyprland version upstream Omarchy pins
@@ -171,11 +179,16 @@ kilocode-cli	kilo	mise:npm:@kilocode/cli	npm package, as upstream's mise declara
 kimi-code	kimi	mise:npm:@moonshot-ai/kimi-code	npm package, as upstream's mise declaration; needs nodejs (base)
 kitty	kitty	fedora	
 kmscon	kmscon kmscon-pango	fedora	Fedora splits the font engines out of kmscon; upstream draws setup with --font-engine=pango (mod-pango.so ships in kmscon-pango). Only omarchy-provision-owner runs it, and Omadora does not ship that unit
+ladybird-bin		todo	Ladybird publishes only .debs (alpha); no Flathub app, and the F45 COPRs fail to build. Would need a recipe in our COPR
 lazydocker	lazydocker	ours	Upstream's release binary repacked (fedora/rpm/lazydocker), mirroring Arch's version; the COPRs lag (atim 0.23.3, rivenirvana 0.24.4)
 lazygit	lazygit	copr:boobaa/lazygit	
 less	less	fedora	
+lib32-gamemode	gamemode.i686	fedora	Fedora's multilib build. The menu's cached guard matches installed RPMs by name only, so it never sees this one
+lib32-mangohud	mangohud.i686	fedora	Fedora's multilib build. The menu's cached guard matches installed RPMs by name only, so it never sees this one
 lib32-nvidia-580xx-utils		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
 lib32-nvidia-utils		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
+lib32-vulkan-intel	mesa-vulkan-drivers.i686	fedora	Fedora's multilib Mesa Vulkan holds every vendor's driver, as vulkan-intel's row
+lib32-vulkan-radeon	mesa-vulkan-drivers.i686	fedora	Fedora's multilib Mesa Vulkan holds every vendor's driver, as vulkan-radeon's row
 libappindicator	libappindicator-gtk3	fedora	Arch's libappindicator is the GTK 3 build (it replaced libappindicator-gtk3)
 libappindicator-gtk3	libappindicator-gtk3	fedora	
 libfido2	libfido2	fedora	
@@ -203,12 +216,17 @@ linux-headers		drop	Fedora's stock kernel is used (listed up to v4.0.3)
 linux-n1x		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 linux-n1x-headers		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 linux-omarchy		drop	Fedora's stock kernel is used
+linux-omarchy-eevdf-xpadneo		drop	Fedora's stock kernel is used
 linux-omarchy-headers		drop	Fedora's stock kernel is used
 linux-omarchy-ipu7		drop	IPU7 modules prebuilt for linux-omarchy; Fedora's stock kernel is used and the ZBook's camera is USB UVC
+linux-omarchy-muqss-xpadneo		drop	Fedora's stock kernel is used
 linux-omarchy-n1x		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 linux-omarchy-n1x-headers		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+linux-omarchy-nvidia-580xx		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12)
 linux-omarchy-nvidia-open		drop	the company ZBooks have no NVIDIA GPU (decided 2026-10-12); modules prebuilt for linux-omarchy, Fedora's path would be RPM Fusion's akmod-nvidia
+linux-omarchy-openrazer		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 linux-omarchy-v4l2loopback	akmod-v4l2loopback	rpmfusion-free	v4l2loopback prebuilt for linux-omarchy; on Fedora the same akmod as v4l2loopback-dkms builds it for the stock kernel
+linux-omarchy-xpadneo		todo	the module prebuilt for linux-omarchy. The Xbox installer then falls through to xpadneo-dkms (neovi's akmod). Not drop: omarchy-pkg-present would skip the install; not the COPR: base resolve has no on-demand repos
 linux-ptl		drop	Panther Lake kernel for Arch; Fedora's 7.2 kernel supports Panther Lake (listed up to v4.0.3)
 linux-ptl-headers		drop	Panther Lake kernel for Arch (listed up to v4.0.3)
 linux-t2		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
@@ -222,6 +240,9 @@ luarocks	luarocks	fedora
 lutris	lutris	fedora	
 macbook12-spi-driver-dkms		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 man-db	man-db	fedora	
+mangohud	mangohud	fedora	
+maplemono-nf-cn		todo	the full family; not in Fedora. Not drop: the font menu's guard would read it as installed
+maplemono-nf-cn-basic		todo	not in Fedora; whelanh/omarchy builds it for F45, so it needs a recipe in our COPR (Spec: whelanh/omarchy-fedora, MIT)
 mariadb-libs	mariadb-connector-c	fedora	
 microsoft-edge-stable-bin	microsoft-edge-stable	repo:microsoft-edge	
 microsoft-surface-laptop-7-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
@@ -267,6 +288,7 @@ ollama-vulkan	ollama-vulkan	fedora
 omacalc	omacalc	ours	Spec: whelanh/omarchy-fedora (MIT)
 omacut	omacut	ours	Spec: whelanh/omarchy-fedora (MIT)
 omarchy-boot		drop	Limine boot stack (limine, its hooks, snapper); Fedora uses GRUB2 + snapper + grub-btrfs instead of Limine
+omarchy-boot-secure		drop	sbctl key enrolment for systemd-boot/Limine UKIs (depends on systemd-boot-omarchy-signed); Omadora boots shim-signed GRUB2 with Secure Boot already
 omarchy-emacs	omarchy-emacs	ours	fedora/rpm/omarchy-emacs; Emacs itself is Fedora's emacs-pgtk
 omarchy-herdr		drop	retired upstream; migrations only remove it
 omarchy-hyprland-titlebars	omarchy-hyprland-titlebars	ours	Hyprland plugin: must match nett00n's Hyprland build exactly; Spec: whelanh/omarchy-fedora (MIT)
@@ -287,9 +309,12 @@ once-bin	once-bin	ours	release binary with its service (fedora/rpm/once-bin)
 openai-codex	codex	mise:codex	no Fedora package; registry id (aqua:openai/codex), the id 1795441383 checks
 openai-codex-desktop	chatgpt	url:https://persistent.oaistatic.com/codex-app-prod/linux/rpm/latest/chatgpt.x86_64.rpm	OpenAI's own RPM, which adds OpenAI's signed repository for updates
 openbsd-netcat	netcat	fedora	Fedora's netcat is the OpenBSD one
+opencl-amd		todo	AUR only, never installed on Fedora. todo keeps omarchy-pkg-present false; drop would report it installed and skip the ROCm tools (migration 1796379325)
 openclaw	openclaw	fedora	
 opencode	opencode	mise:opencode	no Fedora package; registry id (npm:@opencode/cli, needs nodejs from base), the id 1795441383 checks
 opencode-desktop		todo	only a GitHub release RPM with no repository, or Flathub's unverified ai.opencode.opencode; source not decided
+openrazer-driver		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
+openrazer-driver-dkms		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 openrouter-ori	ori	mise:ori	no Fedora package; registry id (aqua:OpenRouterLabs/ori-releases), the id 1795441383 checks
 openssh	openssh	fedora	
 owe	owe	ours	Spec: whelanh/omarchy-fedora (MIT)
@@ -323,6 +348,7 @@ python-gpgme	python3-gpg	fedora
 python-poetry-core	python3-poetry-core	fedora	
 python-protobuf	python3-protobuf	fedora	
 python-terminaltexteffects		drop	upstream replaced it with ttfx; only migrations name it
+python-yaml	python3-pyyaml	fedora	
 qcom-firmware-extract		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 qemu-user-static-binfmt	qemu-user-static	fedora	binfmt registration via systemd-binfmt
 qmk-hid		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
@@ -341,11 +367,14 @@ raspberry-pi-4-bluetooth-firmware		drop	hardware not supported by this fork (HP 
 retroarch	retroarch	fedora	
 ripgrep	ripgrep	fedora	
 rlwrap	rlwrap	fedora	
+rocm-smi-lib	rocm-smi	fedora	Fedora splits ROCm SMI as rocm-smi; it ships librocm_smi64.so.1.0, which btop loads
+rocminfo	rocminfo	fedora	
 rtkit	rtkit	fedora	
 ruby	ruby	fedora	
 samsung-galaxy-book4-edge-14-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 satty	satty	copr:nett00n/hyprland	
 sddm	sddm	fedora	
+seatd		drop	runs only upstream's initramfs boot splash (etc/initcpio, excluded); Omadora keeps Plymouth
 signal-desktop	org.signal.Signal	flatpak	no maintained COPR
 signed	signed	ours	Spec: whelanh/omarchy-fedora (MIT)
 slack-desktop	com.slack.Slack	flatpak	no COPR or vendor repository
@@ -356,11 +385,13 @@ sof-firmware	alsa-sof-firmware	fedora
 spotify	com.spotify.Client	flatpak	the COPRs repack Spotify's Debian package; Flathub is the established channel
 starship	starship	ours	atim/starship has no F45 build (last build 2025-12-30)
 steam	steam	rpmfusion-nonfree	
+steam-devices	steam-devices	fedora	
 sublime-text-4	sublime-text	repo:sublime-text	
 sunshine	Sunshine	copr:lizardbyte/stable	upstream's own COPR
 supergfxctl		drop	ASUS ROG GPU switching; the ZBook has none
 superwhisper-bin	superwhisper-bin	ours	Spec: whelanh/omarchy-fedora (MIT)
 sushi	sushi gjs	fedora	Fedora's sushi runs /usr/libexec/org.gnome.NautilusPreviewer under gjs without requiring it; Arch's depends on gjs
+sway		drop	runs only upstream's initramfs boot splash (etc/initcpio, excluded); Omadora keeps Plymouth in a dracut initramfs
 symfony-cli	symfony-cli	repo:symfony-stable	
 system-config-printer	system-config-printer	fedora	
 systemd-stub-omarchy		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
@@ -385,6 +416,7 @@ ttfx	ttfx	ours	Spec: whelanh/omarchy-fedora (MIT)
 tuxedo-drivers-nocompatcheck-dkms		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 tzupdate	tzupdate	ours	kammer/omadora is F44-only. Spec: kamm3r/omadora-pkg (MIT) or @copr/PyPI
 udiskie	udiskie	fedora	
+udisks2	udisks2	fedora	
 ufw	firewalld	fedora	decision: firewalld instead of ufw (see fedora/docs/DECISIONS.md)
 ufw-docker		drop	decision: firewalld instead of ufw
 umu-launcher	umu-launcher	ours	built like Arch's (fedora/rpm/umu-launcher); umu's own RPMs stop at Fedora 44
@@ -415,6 +447,7 @@ winetricks	winetricks	fedora
 wireless-regdb	wireless-regdb	fedora	
 wireplumber	wireplumber	fedora	
 wl-clipboard	wl-clipboard	fedora	
+wlroots0.20		drop	Omarchy's patched wlroots for the boot splash's sway; Omadora keeps Plymouth
 woff2-font-awesome	fontawesome-7-free-fonts fontawesome-7-brands-fonts	fedora	F45 ships Font Awesome 7.3.1
 wtype	wtype	fedora	
 xdebug	php-pecl-xdebug3	fedora	
@@ -424,6 +457,7 @@ xdg-terminal-exec	xdg-terminal-exec	fedora
 xdg-user-dirs	xdg-user-dirs	fedora	
 xorg-xrandr	xrandr	fedora	
 xournalpp	xournalpp	fedora	
+xpadneo		todo	the udev rules for linux-omarchy's prebuilt module; Fedora gets them with xpadneo-dkms. todo for the reasons on linux-omarchy-xpadneo
 xpadneo-dkms	akmod-xpadneo xpadneo	copr:neovi/xpadneo	
 yaru-icon-theme	yaru-icon-theme	fedora	F45 has 25.10 (Arch 26.10); older is acceptable
 yay		drop	Arch-only tooling, no Fedora equivalent needed
