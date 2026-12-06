@@ -13,3 +13,7 @@ if [[ -f /etc/pam.d/sddm ]]; then
     fi
   done
 fi
+
+# Fedora fork: upstream 4.6.0 enables its display manager here (greetd.sh), no
+# longer in install/config/enable-services.sh.
+systemctl enable sddm.service
