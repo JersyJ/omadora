@@ -80,8 +80,9 @@ Provides:       omarchy-security-functions = %{version}-%{release}
 %description
 Everything that has to be on the system before the omarchy package and before
 the first user is created: /etc/skel defaults, /etc drop-ins, systemd user
-units, fonts, the Plymouth theme, the login screen's PAM service, branding, the debug helpers, and
-the temporary passwordless-sudo helper with its boot-time cleanup.
+units, fonts, the Plymouth theme, the login screen's PAM service, branding,
+the debug helpers, and the temporary passwordless-sudo helper with its
+boot-time cleanup.
 
 %prep
 %setup -q -n omarchy-%{omarchy_version}
