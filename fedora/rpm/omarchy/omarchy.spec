@@ -1,6 +1,7 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-dev (the quattro package) over
-# the assembled Fedora tree (fedora/build/assemble: overrides, patches and
-# exclusions applied). build-srpm fills @VERSION@ and @RELEASE@.
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy (pkgbuilds/omarchy-dev for a
+# quattro pin) over the assembled Fedora tree (fedora/build/assemble:
+# overrides, patches and exclusions applied). build-srpm fills @VERSION@ and
+# @RELEASE@.
 #
 # Hard dependencies follow the PKGBUILD's: only packages whose removal would
 # brick the desktop. The kickstart installs the full default package set from
@@ -45,6 +46,9 @@ Requires:       xorg-x11-server-Xwayland
 # omarchy-update records the update with script(1), which Arch ships in
 # util-linux and Fedora in a subpackage
 Requires:       util-linux-script
+# Omadora keeps SDDM and Plymouth, so not the PKGBUILD's greetd, sway, seatd,
+# wlroots0.20 and inotify-tools: they run upstream's boot splash and login
+# screen. Of default/splash only the Plymouth shutdown handoff is used.
 Requires:       sddm
 Requires:       xdg-desktop-portal-hyprland
 # Audio / auth / portal essentials
@@ -147,7 +151,7 @@ for policy in default/polkit/*.policy; do
   sed -E \
     -e 's#<allow_active>(yes|auth_self|auth_self_keep)</allow_active>#<allow_active>auth_admin_keep</allow_active>#' \
     -e 's#<allow_(any|inactive)>(yes|auth_self|auth_self_keep)</allow_\1>#<allow_\1>auth_admin</allow_\1>#' \
-    -e 's#^<policyconfig>$#<!-- Omadora: every action asks for an administrator password (auth_admin_keep), unlike upstream, which lets the active session install without one. -->\n&#' \
+    -e 's#^<policyconfig>$#<!-- Omadora: every action asks for an administrator password; those upstream lets the active session run without one use auth_admin_keep. -->\n&#' \
     "$policy" >%{buildroot}%{_datadir}/polkit-1/actions/"${policy##*/}"
   chmod 0644 %{buildroot}%{_datadir}/polkit-1/actions/"${policy##*/}"
 done
@@ -173,8 +177,9 @@ for policy in %{buildroot}%{_datadir}/polkit-1/actions/*.policy; do
     echo "$policy: a polkit default above does not ask for an administrator" >&2
     exit 1
   fi
+  # Upstream's own auth_admin actions (fingerprint setup) stay as they are.
   actions=$(grep -c '<action ' "$policy")
-  kept=$(grep -c '<allow_active>auth_admin_keep</allow_active>' "$policy")
+  kept=$(grep -Ec '<allow_active>auth_admin(_keep)?</allow_active>' "$policy")
   if (( actions != kept )); then
     echo "$policy: $kept of $actions actions ask the active session for an administrator" >&2
     exit 1
