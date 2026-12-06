@@ -1,8 +1,19 @@
 #!/bin/bash
 
 # omarchy:summary=Check the update log for known failure conditions
+# omarchy:args=[start byte]
 
 update_log="/tmp/omarchy-update.log"
+
+# Read only what the update logged, from the offset it passes: a channel switch
+# logs its own package transactions ahead of the update's.
+log_start=${1:-0}
+[[ $log_start =~ ^[0-9]+$ ]] || log_start=0
+# A log replaced mid-update is shorter than the offset: read all of it.
+(( log_start <= $(stat -c %s "$update_log" 2>/dev/null || echo 0) )) || log_start=0
+update_output() {
+  tail -c "+$((log_start + 1))" "$update_log" 2>/dev/null
+}
 
 # Fedora fork: kernels are installed by kernel-install, which runs dracut for
 # the initramfs and writes a boot loader entry. Check the result directly
@@ -21,7 +32,7 @@ while read -r version; do
   fi
 done < <(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core 2>/dev/null)
 
-if (( ${#problems[@]} )) || grep -qE 'dracut(\[[0-9]+\])?: .*(ERROR|FAILED)|kernel-install: .*fail' "$update_log" 2>/dev/null; then
+if (( ${#problems[@]} )) || update_output | grep -qE 'dracut(\[[0-9]+\])?: .*(ERROR|FAILED)|kernel-install: .*fail'; then
   echo -e '\e[31mError: Initramfs generation may have failed. Review logs before restart.\e[0m'
   printf '  %s\n' "${problems[@]}"
   echo

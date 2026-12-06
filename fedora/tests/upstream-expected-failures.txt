@@ -18,7 +18,6 @@ test/shell.d/channel-test.sh                          pacman channels; Fedora ch
 # Boot: GRUB and dracut replace Limine and mkinitcpio.
 test/shell.d/mkinitcpio-hooks-test.sh                 etc/mkinitcpio.conf.d is excluded
 test/shell.d/hyprland-keyboard-layout-test.sh         reads etc/mkinitcpio.conf.d, which is excluded
-test/shell.d/plymouth-set-test.sh                     expects mkinitcpio; Fedora rebuilds with dracut
 test/shell.d/snapper-test.sh                          Limine's snapshot entries; Omadora boots snapshots through grub-btrfs
 
 # Update pipeline: dnf replaces pacman (DECISIONS.md, "Update pipeline").
@@ -66,6 +65,14 @@ test/shell.d/dgx-spark-boot-test.sh                  copies etc/limine-entry-too
 test/shell.d/mkinitcpio-compression-test.sh          reads etc/mkinitcpio.conf.d, which the Fedora build excludes (dracut)
 test/shell.d/mkinitcpio-vconsole-test.sh             reads etc/mkinitcpio.conf.d, which the Fedora build excludes (dracut)
 test/shell.d/region-refresh-boundary-test.sh         reads bin/omarchy-update-pacman, which the Fedora build excludes (dnf)
+test/shell.d/upload-log-test.sh                      asserts an upload to logs.omarchy.org; Omadora saves the log in the home directory instead
+test/shell.d/boot-splash-hook-test.sh                etc/initcpio is excluded; Omadora keeps Plymouth in a dracut initramfs
+test/shell.d/boot-splash-session-test.sh             runs etc/initcpio/hooks/omarchy-splash, which is excluded; Omadora keeps Plymouth
+test/shell.d/system-login-test.sh                    omarchy-system-login (greetd) is excluded; Omadora keeps SDDM
+test/shell.d/boot-splash-layouts-test.sh             reads etc/mkinitcpio.conf.d, which is excluded
+test/shell.d/boot-backend-test.sh                    expects omarchy-refresh-limine to update Limine; the Fedora override is a no-op (GRUB)
+test/shell.d/sudoers-test.sh                         expects etc/sudoers.d/omarchy-theme-splash, which Omadora leaves out with the greetd splash
+test/shell.d/boot-splash-answer-test.sh              reads default/splash/plymouth, which Omadora leaves out with the initramfs splash
 
 # Flaky upstream tests: they fail at random on Arch too. Fixes come with syncs.
 test/shell.d/system-sleep-ownership-migration-test.sh  flaky: picks the first of several keyboard-backlight quarantine backups (random mktemp names), so it fails about one run in three

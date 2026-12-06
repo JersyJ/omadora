@@ -1,7 +1,7 @@
 # Mirrors omacom/omarchy-pkgs pkgbuilds/superwhisper-bin (1.3.1-1).
 # Based on whelanh/omarchy-fedora (MIT).
 
-%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
+%global pkgs_commit 8c263bce0d5e99a4ca14ba3572d13d91b5e26595
 %global debug_package %{nil}
 %global __strip /bin/true
 %global __brp_check_rpaths %{nil}

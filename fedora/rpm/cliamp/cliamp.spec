@@ -1,10 +1,10 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/cliamp (2.4.1-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/cliamp (2.5.0-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 
 Name:           cliamp
-Version:        2.4.1
+Version:        2.5.0
 Release:        1%{?dist}
 Summary:        Retro terminal music player
 License:        MIT
@@ -49,6 +49,9 @@ install -D -m 0644 Cliamp.png %{buildroot}%{_datadir}/pixmaps/cliamp.png
 %{_datadir}/pixmaps/cliamp.png
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2.5.0-1
+- Update to the release pinned in omarchy-pkgs 8c263bce.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2.4.1-1
 - Update to the release pinned in omarchy-pkgs 78b5ca75; go.mod now needs Go 1.26.11.
 

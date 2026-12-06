@@ -1,15 +1,15 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/claude-desktop (6.28899.6-1): Anthropic's
+# Mirrors omacom/omarchy-pkgs pkgbuilds/claude-desktop (18.19841.1-1): Anthropic's
 # own Debian package (the Linux beta ships only through it), repacked with
 # Omarchy's launcher.
 
-%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
+%global pkgs_commit 8c263bce0d5e99a4ca14ba3572d13d91b5e26595
 %global debug_package %{nil}
 %global __strip /bin/true
 %global __brp_check_rpaths %{nil}
 %global _build_id_links none
 
 Name:           claude-desktop
-Version:        6.28899.6
+Version:        18.19841.1
 Release:        1%{?dist}
 Summary:        Official Claude desktop app with Claude Code
 License:        LicenseRef-proprietary
@@ -83,6 +83,9 @@ rm -rf %{buildroot}%{_docdir} %{buildroot}%{_datadir}/lintian
 %{_datadir}/pixmaps/claude-desktop.png
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 18.19841.1-1
+- Update to 18.19841.1-1, mirroring omarchy-pkgs.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 6.28899.6-1
 - Update to 6.28899.6-1, mirroring omarchy-pkgs.
 - Package the new pixmap icon; drop the /usr/share/edk2 links the app never probes.

@@ -2,15 +2,39 @@ Fedora fork: hide menu entries that cannot work on Fedora: Remove > Factory
 Reset (omarchy-system-factory-reset rebuilds a Limine/mkinitcpio install),
 Install > AUR (no AUR; Install > Package already lists every configured
 repository), Update > Kernel (omarchy-kernel sets Limine's BOOT_ORDER; GRUB
-boots the newest kernel) and the update channels (pacman repositories; Omadora
-follows one pinned upstream commit). Hidden with "when":"false", not deleted:
+boots the newest kernel), the update channels (pacman repositories; Omadora
+follows one pinned upstream commit), Setup > Security > Passwordless Login
+(puts a LUKS key in an mkinitcpio image and refuses to run unless
+omarchy-boot-backend names Limine or systemd-boot) and Setup > Region >
+Edition (omarchy-region-set ends in omarchy-refresh-pacman, so the switch
+fails half-applied). Hidden with "when":"false", not deleted:
 test/shell.d/i18n-test.sh requires default/i18n/en/menu.json to mirror the
-menu, so a deleted id is an orphan there. The Channel submenu has no visible
-row left, so the menu hides it too.
+menu, so a deleted id is an orphan there. The Channel and Edition submenus
+have no visible row left, so the menu hides them too.
 
---- a/default/omarchy/omarchy-menu.jsonc	2026-11-28 18:22:04.935558866 +0100
-+++ b/default/omarchy/omarchy-menu.jsonc	2026-11-28 18:22:04.957398906 +0100
-@@ -277,7 +277,7 @@
+--- a/default/omarchy/omarchy-menu.jsonc	2026-12-06 00:37:06.725299907 +0100
++++ b/default/omarchy/omarchy-menu.jsonc	2026-12-06 00:37:12.919653518 +0100
+@@ -232,7 +232,7 @@
+   "setup.security.ssh-agent": {"icon":"󰣀","label":"SSH Agent","when":"! systemctl --user -q is-enabled gcr-ssh-agent.socket","action":"omarchy-launch-floating-terminal-with-presentation omarchy-setup-security-ssh-agent"},
+   "setup.security.sudoless-docker": {"icon":"󰡨","label":"Sudoless Docker","when":"omarchy-sudo-docker --configured","action":"omarchy-launch-floating-terminal-with-presentation omarchy-setup-security-sudoless-docker"},
+   "setup.security.passwordless-sudo": {"icon":"󰟵","label":"Passwordless Sudo","action":"omarchy-launch-floating-terminal-with-presentation omarchy-sudo-passwordless"},
+-  "setup.security.passwordless-login": {"icon":"","label":"Passwordless Login","action":"omarchy-launch-floating-terminal-with-presentation omarchy-setup-security-passwordless-login"},
++  "setup.security.passwordless-login": {"icon":"","label":"Passwordless Login","when":"false","action":"omarchy-launch-floating-terminal-with-presentation omarchy-setup-security-passwordless-login"},
+   "setup.security.secure-boot": {"icon":"󰒃","label":"Secure Boot","when":"omarchy-pkg-present omarchy-boot-secure && { [[ $(omarchy-boot-backend) == \"systemd-boot\" ]] || omarchy-boot-switch --available; }","action":"omarchy-launch-floating-terminal-with-presentation omarchy-setup-security-secure-boot"},
+   "setup.config.hyprland": {"icon":"","label":"Hyprland","action":"omarchy-launch-editor \"$HOME/.config/hypr/hyprland.lua\""},
+   "setup.config.hyprsunset": {"icon":"","label":"Hyprsunset","action":"omarchy-launch-editor ~/.config/hypr/hyprsunset.conf && omarchy-restart-hyprsunset"},
+@@ -247,8 +247,8 @@
+   "setup.region.formats": {"icon":"󰃰","label":"Formats","description":"How dates, times, numbers and units are written","action":"omarchy-menu-region-formats"},
+   "setup.region.timezone": {"icon":"","label":"Timezone","action":"omarchy-menu-timezone"},
+   "setup.region.edition": {"icon":"󰈻","label":"Edition","description":"China or global apps, hotkeys and mirrors"},
+-  "setup.region.edition.global": {"icon":"","label":"Global","checked":"[[ \"$(omarchy-region)\" == \"global\" ]]","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-region-set global'"},
+-  "setup.region.edition.cn": {"icon":"🇨🇳","label":"China","checked":"[[ \"$(omarchy-region)\" == \"cn\" ]]","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-region-set cn'"},
++  "setup.region.edition.global": {"icon":"","label":"Global","when":"false","checked":"[[ \"$(omarchy-region)\" == \"global\" ]]","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-region-set global'"},
++  "setup.region.edition.cn": {"icon":"🇨🇳","label":"China","when":"false","checked":"[[ \"$(omarchy-region)\" == \"cn\" ]]","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-region-set cn'"},
+   "setup.network": {"icon":"󰛳","label":"Network","aliases":["network"]},
+   "setup.network.dns": {"icon":"󰇖","label":"DNS","aliases":["dns"]},
+   "setup.network.dns.dhcp": {"icon":"󰩟","label":"DHCP","checked":"[[ \"$(omarchy-dns)\" == \"DHCP\" ]]","action":"omarchy-dns DHCP"},
+@@ -286,7 +286,7 @@
    "install.terminal": {"icon":"","label":"Terminal"},
    "install.tui": {"icon":"","label":"TUI","action":"omarchy-launch-floating-terminal-with-presentation omarchy-tui-install"},
    "install.windows": {"icon":"󰍲","label":"Windows","when":"omarchy-hw-x86","disabled":"[[ -f $HOME/.local/share/applications/windows-vm.desktop ]]","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-windows-vm install'"},
@@ -19,7 +43,7 @@ row left, so the menu hides it too.
    "install.preinstalls": {"icon":"󰏓","label":"Preinstalls","disabled":"[[ ! -f $HOME/.local/state/omarchy/preinstalls-removed ]]","action":"omarchy-launch-floating-terminal-with-presentation omarchy-install-preinstalls"},
    "install.browser.chromium": {"icon":"","label":"Chromium","disabled":"omarchy-pkg-present chromium","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-install-browser chromium'"},
    "install.browser.chrome": {"icon":"","label":"Chrome","disabled":"omarchy-pkg-present google-chrome","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-install-browser chrome'"},
-@@ -399,7 +399,7 @@
+@@ -411,7 +411,7 @@
    "remove.windows": {"icon":"󰍲","label":"Windows","when":"[[ -f $HOME/.local/share/applications/windows-vm.desktop ]]","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-windows-vm remove'"},
    "remove.preinstalls": {"icon":"󰏓","label":"Preinstalls","when":"[[ ! -f $HOME/.local/state/omarchy/preinstalls-removed ]]","action":"omarchy-launch-floating-terminal-with-presentation omarchy-remove-preinstalls"},
    "remove.security": {"icon":"","label":"Security","title":"Remove"},
@@ -28,7 +52,7 @@ row left, so the menu hides it too.
    "remove.security.fingerprint": {"icon":"󰈷","label":"Fingerprint","when":"omarchy-pkg-present fprintd","action":"omarchy-launch-floating-terminal-with-presentation omarchy-remove-security-fingerprint"},
    "remove.security.fido2": {"icon":"","label":"Fido2","when":"omarchy-pkg-present pam-u2f","action":"omarchy-launch-floating-terminal-with-presentation omarchy-remove-security-fido2"},
    "remove.security.sshd": {"icon":"󰣀","label":"SSHD","when":"systemctl is-enabled --quiet sshd","action":"omarchy-launch-floating-terminal-with-presentation omarchy-remove-security-sshd"},
-@@ -491,7 +491,7 @@
+@@ -506,7 +506,7 @@
    // Update
    "update.omarchy": {"icon":"","iconFont":"omarchy","label":"Omarchy","action":"omarchy-launch-floating-terminal-with-presentation omarchy-update"},
    "update.channel": {"icon":"󰔫","label":"Channel"},
@@ -37,7 +61,7 @@ row left, so the menu hides it too.
    "update.config": {"icon":"","label":"Config","title":"Reset to default"},
    "update.themes": {"icon":"󰸌","label":"Extra Themes","when":"omarchy-theme-extras","action":"omarchy-launch-floating-terminal-with-presentation omarchy-theme-update"},
    "update.icons": {"icon":"󰠱","label":"Extra Icons","when":"omarchy-icons-extras","action":"omarchy-launch-floating-terminal-with-presentation omarchy-icons-update"},
-@@ -501,10 +501,10 @@
+@@ -516,10 +516,10 @@
    "update.firmware": {"icon":"","label":"Firmware","action":"omarchy-launch-floating-terminal-with-presentation omarchy-update-firmware"},
    "update.password": {"icon":"","label":"Password","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-drive-password --login'"},
    "update.time": {"icon":"","label":"Time","action":"omarchy-launch-floating-terminal-with-presentation omarchy-update-time"},
@@ -49,6 +73,6 @@ row left, so the menu hides it too.
 +  "update.channel.rc": {"icon":"🟡","label":"RC","when":"false","checked":"[[ \"$(omarchy-channel-current)\" == \"rc\" ]]","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-channel-set rc'"},
 +  "update.channel.edge": {"icon":"🟠","label":"Edge","when":"false","checked":"[[ \"$(omarchy-channel-current)\" == \"edge\" ]]","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-channel-set edge'"},
 +  "update.channel.dev": {"icon":"🔴","label":"Dev","when":"false","checked":"[[ \"$(omarchy-channel-current)\" == \"dev\" ]]","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-channel-set dev'"},
+   "update.process.browser": {"icon":"󰖟","label":"Browser","action":"omarchy-restart-browser"},
    "update.process.hyprsunset": {"icon":"","label":"Hyprsunset","action":"omarchy-restart-hyprsunset"},
    "update.process.shell": {"icon":"󰍜","label":"Shell","action":"omarchy-restart-shell"},
-   "update.config.hyprland": {"icon":"","label":"Hyprland","action":"omarchy-launch-floating-terminal-with-presentation omarchy-refresh-hyprland"},

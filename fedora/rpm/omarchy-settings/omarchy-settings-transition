@@ -2,8 +2,9 @@
 
 # Passwordless-sudo bookkeeping for the omarchy-settings RPM scriptlets.
 # The function is copied verbatim from omarchy-pkgs'
-# pkgbuilds/omarchy-settings-dev/omarchy-settings-dev.install, where pacman
-# runs it; keep the two in step on every PKGS_COMMIT bump.
+# pkgbuilds/omarchy-settings/omarchy-settings.install (the -dev package's for a
+# quattro pin), where pacman runs it; keep the two in step on every PKGS_COMMIT
+# bump.
 #
 # Usage: omarchy-settings-transition begin|installed|removed
 

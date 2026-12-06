@@ -1,8 +1,8 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-themes-backgrounds (2026.11.25-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-themes-backgrounds (2026.12.01-1).
 
 Name:           omarchy-themes-backgrounds
-Version:        2026.11.25
-Release:        1.1%{?dist}
+Version:        2026.12.01
+Release:        1%{?dist}
 Summary:        Background stills for the Omarchy themes
 License:        MIT
 URL:            https://github.com/omacom/omarchy-themes-backgrounds
@@ -44,6 +44,9 @@ done
 %{_datadir}/omarchy/themes/*/backgrounds/*
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.12.01-1
+- Update to 2026.12.01 (omarchy-pkgs 8c263bce).
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.11.25-1.1
 - Conflict with omarchy before 4.6.0, which still ships the stills.
 

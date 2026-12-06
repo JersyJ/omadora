@@ -1,11 +1,11 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/flowtunes (0.4.0-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/flowtunes (0.4.1-1).
 # flowtunes.install only refreshes the desktop and icon caches, which
 # Fedora's file triggers do, so the recipe needs no file from omarchy-pkgs.
 
 %global debug_package %{nil}
 
 Name:           flowtunes
-Version:        0.4.0
+Version:        0.4.1
 Release:        1%{?dist}
 Summary:        Endless music in the genre you pick, made with Omarchy local music models
 License:        MIT
@@ -59,5 +59,8 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 %{_datadir}/icons/hicolor/scalable/apps/flowtunes.svg
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.4.1-1
+- Update to the release pinned in omarchy-pkgs 8c263bce.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.4.0-1
 - Package Flowtunes for Omadora, from the omarchy-pkgs recipe.

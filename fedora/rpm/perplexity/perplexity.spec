@@ -1,22 +1,22 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/perplexity (26.11.2+build166354-1):
+# Mirrors omacom/omarchy-pkgs pkgbuilds/perplexity (26.11.3+build191557-1):
 # Perplexity's own Debian package, repacked with Omarchy's launcher.
 # Not registered in COPR and "todo" in the package map: dropped from the extras for now (decided 2026-10-13).
 
-%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
+%global pkgs_commit 8c263bce0d5e99a4ca14ba3572d13d91b5e26595
 %global debug_package %{nil}
 %global __strip /bin/true
 %global __brp_check_rpaths %{nil}
 %global _build_id_links none
 
 Name:           perplexity
-Version:        26.11.2+build166354
+Version:        26.11.3+build191557
 Release:        1%{?dist}
 Summary:        Official Perplexity desktop app
 License:        LicenseRef-proprietary
 URL:            https://www.perplexity.ai
 # The download path spells the version's "+" as %%2B: bump it with Version (a
 # stale one fails the checksum in sources.sha256).
-Source0:        https://packages.perplexity.ai/deb/pool/main/p/perplexity/perplexity_26.11.2%%2Bbuild166354_amd64.deb#/perplexity_%{version}_amd64.deb
+Source0:        https://packages.perplexity.ai/deb/pool/main/p/perplexity/perplexity_26.11.3%%2Bbuild191557_amd64.deb#/perplexity_%{version}_amd64.deb
 Source1:        https://raw.githubusercontent.com/omacom/omarchy-pkgs/%{pkgs_commit}/pkgbuilds/perplexity/perplexity-launcher.sh
 
 ExclusiveArch:  x86_64
@@ -95,6 +95,9 @@ rm -rf %{buildroot}%{_docdir}
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 26.11.3+build191557-1
+- Update to 26.11.3+build191557-1, mirroring omarchy-pkgs.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 26.11.2+build166354-1
 - Update to 26.11.2+build166354-1, mirroring omarchy-pkgs.
 

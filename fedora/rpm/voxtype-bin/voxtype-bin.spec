@@ -1,4 +1,4 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/voxtype-bin (1.3.1-1). Same release, taken
+# Mirrors omacom/omarchy-pkgs pkgbuilds/voxtype-bin (1.3.2-1). Same release, taken
 # from Voxtype's own signed release RPM: its binaries, GGUF workers, Omarchy
 # Settings plugin and data files are byte for byte the ones upstream's PKGBUILD
 # installs one by one. The RPM adds a CPU-picking /usr/bin/voxtype wrapper (the
@@ -11,7 +11,7 @@
 %global _build_id_links none
 
 Name:           voxtype-bin
-Version:        1.3.1
+Version:        1.3.2
 Release:        1%{?dist}
 Summary:        Push-to-talk voice-to-text for Linux (pre-built binaries)
 License:        MIT
@@ -92,6 +92,9 @@ restorecon %{_bindir}/voxtype 2>/dev/null || :
 %{_docdir}/voxtype
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.3.2-1
+- Update to 1.3.2, following omarchy-pkgs.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.3.1-1
 - Update to 1.3.1, following omarchy-pkgs: GGUF workers, the Omarchy Settings
   plugin, vulkan-loader required. The release RPM now ships the configure

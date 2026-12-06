@@ -1,11 +1,11 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omasnap (1.26.3-3).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omasnap (1.27.0-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 
 Name:           omasnap
-Version:        1.26.3
-Release:        3%{?dist}
+Version:        1.27.0
+Release:        1%{?dist}
 Summary:        Wayland screenshot and annotation overlay for Hyprland
 License:        MIT AND OFL-1.1 AND ISC
 URL:            https://github.com/omacom/omasnap
@@ -65,6 +65,9 @@ XDG_RUNTIME_DIR="$runtime_dir" QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= Q
 %{_datadir}/licenses/omasnap/*.txt
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.27.0-1
+- Update to the release pinned in omarchy-pkgs 8c263bce.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.26.3-3
 - Update to the release pinned in omarchy-pkgs 78b5ca75: link libdeflate,
   install the icon, require xdg-utils, and run the clang-tidy test.

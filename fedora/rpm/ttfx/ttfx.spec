@@ -1,11 +1,11 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/ttfx (0.5.1-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/ttfx (0.5.1-2).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 
 Name:           ttfx
 Version:        0.5.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Terminal text effects as a Rust binary
 License:        MIT
 URL:            https://github.com/omacom/ttfx
@@ -39,6 +39,10 @@ target/release/ttfx --print-completion zsh >%{buildroot}%{_datadir}/zsh/site-fun
 %{_datadir}/zsh/site-functions/_ttfx
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.5.1-2
+- Follow omarchy-pkgs 8c263bce: pkgrel 2 only adds conflicts/replaces for the
+  AUR hypa-ttfx-bin, which Fedora does not have.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.5.1-1
 - Update to 0.5.1 (omarchy-pkgs 78b5ca75).
 

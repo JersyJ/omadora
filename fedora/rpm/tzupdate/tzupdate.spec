@@ -5,7 +5,7 @@
 
 Name:           tzupdate
 Version:        3.1.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Set the system timezone using IP geolocation
 License:        MIT
 URL:            https://github.com/cdown/tzupdate
@@ -34,6 +34,10 @@ install -D -m 0755 target/release/tzupdate %{buildroot}%{_bindir}/tzupdate
 %{_bindir}/tzupdate
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 3.1.0-3
+- Follow omarchy-pkgs 8c263bce: pkgrel 3 only renames the source tarball,
+  which this recipe already names tzupdate-3.1.0.tar.gz.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 3.1.0-2
 - Follow omarchy-pkgs 78b5ca75: pkgrel 2, a rebuild with no recipe change.
 

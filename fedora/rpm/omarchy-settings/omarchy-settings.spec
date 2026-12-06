@@ -1,8 +1,9 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-settings-dev (the quattro
-# package) over the assembled Fedora tree: fedora/build/assemble has already
-# applied the fork's overrides, patches and exclusions (no mkinitcpio, Limine,
-# pacman or ALPM files; Fedora keeps its own nsswitch.conf, cups-files.conf
-# and os-release). build-srpm fills @VERSION@ and @RELEASE@.
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-settings (pkgbuilds/
+# omarchy-settings-dev for a quattro pin) over the assembled Fedora tree:
+# fedora/build/assemble has already applied the fork's overrides, patches and
+# exclusions (no mkinitcpio, Limine, pacman or ALPM files; Fedora keeps its own
+# nsswitch.conf, cups-files.conf and os-release). build-srpm fills @VERSION@
+# and @RELEASE@.
 #
 # ALPM hooks become scriptlets: the passwordless-sudo revoke and the Hyprland
 # reload pause run in %%pre, the resume and grant cleanup in %%posttrans.
@@ -45,6 +46,9 @@ Requires:       plymouth-plugin-script
 # viewer off and then crashes drawing the Omarchy theme on real displays
 # (fixed upstream in 88c8dd8, after that release).
 Requires:       plymouth-plugin-label
+# default/splash/shutdown-handoff, run by the plymouth-*.service overrides in
+# /etc, hands the displays to Plymouth with python3.
+Requires:       python3
 Requires:       abattis-cantarell-vf-fonts
 Requires:       util-linux
 # omadora-authselect, run by the pam_intune.so file triggers
@@ -114,7 +118,8 @@ install -D -m 0644 default/applications/mimeapps.list %{buildroot}%{_datadir}/ap
 for unit in bt-agent.service omarchy-sleep-lock.service omarchy-recover-internal-monitor.service \
             omarchy-migrate-notify.service omarchy-boot-notify.service omarchy-tailscale-receive.service \
             omarchy-fcitx5.service omarchy-crash-watch.service omarchy-clock-resync.service omarchy-clock-resync.timer \
-            omarchy-brightness-keyboard-auto.service omarchy-usb-authorization.service omarchy-thunderbolt-authorization.service; do
+            omarchy-brightness-keyboard-auto.service omarchy-usb-authorization.service omarchy-thunderbolt-authorization.service \
+            omarchy-browser-prewarm.service omarchy-steam-proton-fallback.service; do
   [[ -f default/systemd/user/$unit ]] || continue
   install -D -m 0644 "default/systemd/user/$unit" %{buildroot}%{_userunitdir}/"$unit"
 done
@@ -129,6 +134,10 @@ for dropin in 10-omarchy-camera-access 20-omarchy-soundwire; do
 done
 install -D -m 0644 default/systemd/user/app.slice.d/10-oomd.conf %{buildroot}%{_userunitdir}/app.slice.d/10-oomd.conf
 install -D -m 0644 default/systemd/zram-generator.conf.d/90-omarchy.conf %{buildroot}%{_prefix}/lib/systemd/zram-generator.conf.d/90-omarchy.conf
+# Pulled in by /etc/systemd/system/user@.service.d/20-omarchy-memory.conf.
+if [[ -f default/systemd/system/omarchy-high-memory.service ]]; then
+  install -D -m 0644 default/systemd/system/omarchy-high-memory.service %{buildroot}%{_unitdir}/omarchy-high-memory.service
+fi
 install -D -m 0644 default/systemd/system/plocate-updatedb.service.d/10-omarchy.conf %{buildroot}%{_unitdir}/plocate-updatedb.service.d/10-omarchy.conf
 # Omarchy's time servers for systemd-timesyncd. Fedora keeps time with chronyd,
 # so this applies only where timesyncd runs instead.

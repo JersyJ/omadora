@@ -15,12 +15,12 @@ test/acceptance.d/input-methods-test.sh  its Qt probe runs qml6, Arch's name for
 
 # Upstream drift: the tests still expect what upstream changed since; they fail
 # on Arch too.
-test/acceptance.d/menu-test.sh         walks Style > Menu Bar, which upstream moved
+test/acceptance.d/menu-test.sh         flaky: OCR of its submenus misses them about every other run in the VM (walks Style > Menu Bar, which upstream moved)
 test/acceptance.d/shell-surfaces-test.sh  waits for the Apps menu on the omarchy-menu layer; upstream moved it to omarchy-dock-apps (124328fd8, 2026-10-13). Its screen reading is also less reliable with Fedora's fast OCR models
 
 # Unstable in the VM: adds and removes headless monitors and fails at a
 # different step on most runs, including from the same snapshot (passed once in
 # five runs on 2026-10-13). Check menus across an external display on real
 # hardware (docs/INSTALL.md, hardware checks).
-test/acceptance.d/monitor-panel-test.sh  OCR misses the layout map's small "to arrange" hint, which the failure screenshot shows on screen (Fedora's fast OCR models)
+test/acceptance.d/monitor-panel-test.sh  flaky: OCR misses the layout map's small "to arrange" hint about every other run; the hint is on screen in the failure screenshots
 test/acceptance.d/overlay-monitor-test.sh  flaky: headless monitor hot-plug timing in the VM

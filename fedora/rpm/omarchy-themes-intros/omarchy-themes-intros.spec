@@ -1,7 +1,7 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-themes-intros (2026.11.24.1-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-themes-intros (2026.12.03-1).
 
 Name:           omarchy-themes-intros
-Version:        2026.11.24.1
+Version:        2026.12.03
 Release:        1%{?dist}
 Summary:        Background intro videos for the Omarchy themes
 License:        MIT
@@ -39,5 +39,8 @@ done
 %{_datadir}/omarchy/themes/*/backgrounds/intros
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.12.03-1
+- Update to 2026.12.03 (omarchy-pkgs 8c263bce).
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.11.24.1-1
 - Package for Omadora, mirroring omacom/omarchy-pkgs 78b5ca75.

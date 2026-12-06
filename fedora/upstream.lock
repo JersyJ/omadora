@@ -2,12 +2,12 @@
 # branch at the pinned commit below; fedora/bin/sync-upstream updates the
 # UPSTREAM_* values. Bump PKGS_COMMIT by hand after reviewing omarchy-pkgs.
 UPSTREAM_REPO=https://github.com/omacom/omarchy.git
-UPSTREAM_REF=v4.6.0-rc1
-UPSTREAM_COMMIT=745271ccd293fc2e7a233b269004a9926a5c6cb4
-UPSTREAM_VERSION=4.6.0-rc1
-UPSTREAM_COUNT=8438
+UPSTREAM_REF=v4.6.0
+UPSTREAM_COMMIT=1b37ae97a9c2f52ed8ad156182f6b6505175d10e
+UPSTREAM_VERSION=4.6.0
+UPSTREAM_COUNT=8810
 # omacom/omarchy-pkgs holds the PKGBUILDs (packaging recipes) for the same
 # commit; fedora/rpm/*.spec mirror them.
 PKGS_REPO=https://github.com/omacom/omarchy-pkgs.git
-PKGS_COMMIT=78b5ca75b35bf296aa47624310c37152894bc07f
+PKGS_COMMIT=8c263bce0d5e99a4ca14ba3572d13d91b5e26595
 FEDORA_RELEASE=45

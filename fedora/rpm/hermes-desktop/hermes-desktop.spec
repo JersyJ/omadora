@@ -5,7 +5,7 @@
 # Hermes checkout so its updater can rebuild it in place.
 # Not registered in COPR and "todo" in the package map: its Vite build segfaults in the Fedora 45 build environment.
 
-%global pkgs_commit 78b5ca75b35bf296aa47624310c37152894bc07f
+%global pkgs_commit 8c263bce0d5e99a4ca14ba3572d13d91b5e26595
 # The tag's commit: the app pins its first-launch bootstrap to it.
 %global hermes_commit 2237be355906fbe6065ce1815711eee52b2d646e
 %global debug_package %{nil}

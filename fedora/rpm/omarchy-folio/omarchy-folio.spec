@@ -1,15 +1,15 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/folio (0.7.5-2).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/folio (0.8.4-1).
 # The package name follows whelanh/omarchy-fedora (MIT): Fedora ships an
 # unrelated folio (Toolstack's Markdown notes app, 26.x), which would win
-# dnf's version comparison against 0.7.5 and own /usr/share/doc/folio. The
+# dnf's version comparison against Folio's 0.x and own /usr/share/doc/folio. The
 # files keep upstream's names: Omarchy runs `folio` and its MIME defaults name
 # folio.desktop. The PKGBUILD uses no other file from omarchy-pkgs.
 
 %global debug_package %{nil}
 
 Name:           omarchy-folio
-Version:        0.7.5
-Release:        2%{?dist}
+Version:        0.8.4
+Release:        1%{?dist}
 Summary:        Files: Omarchy's file manager, quiet, keyboard-first and following the theme
 License:        MIT
 URL:            https://github.com/omacom/folio
@@ -23,6 +23,11 @@ BuildRequires:  glib2-devel
 BuildRequires:  zlib-devel
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtdeclarative-devel
+# Transient parents for portal dialogs (xdg-foreign-v2) use Qt's private QPA
+# API and wayland-client; CMake leaves them out without both. RPM records the
+# Qt minor version it was built against (Qt_6.<minor>_PRIVATE_API).
+BuildRequires:  qt6-qtbase-private-devel
+BuildRequires:  pkgconfig(wayland-client)
 # Archive previews run bsdtar, which Arch's libarchive includes and Fedora
 # packages on its own.
 Requires:       bsdtar
@@ -91,5 +96,9 @@ rm -rf %{buildroot}%{_datadir}/licenses/folio %{buildroot}%{_docdir}/folio
 %{_datadir}/xdg-desktop-portal/portals/folio.portal
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.8.4-1
+- Update to the release pinned in omarchy-pkgs 8c263bce. Build with Qt's
+  private Gui module and wayland-client, which turn on xdg-foreign parents.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.7.5-2
 - Package Folio for Omadora as omarchy-folio, from the omarchy-pkgs recipe.

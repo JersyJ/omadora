@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # omarchy:summary=Rebuild the boot images after an initramfs, kernel or command line change
-# omarchy:args=[KVER...] | --pacman-install | --pacman-remove
+# omarchy:args=[KVER...] | --prebuilt | --pacman-install | --pacman-remove
 # omarchy:hidden=true
 # omarchy:requires-sudo=true
 
@@ -22,7 +22,8 @@
 # --pacman-install / --pacman-remove are upstream's pacman hook entry points;
 # those hooks are excluded here, and kernel-install builds the image when dnf
 # installs a kernel. --initramfs (the installer's pre-built image for
-# systemd-boot) has no counterpart.
+# systemd-boot) has no counterpart, so --prebuilt (omarchy-boot-switch's
+# background rebuild of that image after the first boot) has nothing to do.
 
 set -euo pipefail
 
@@ -67,6 +68,9 @@ rebuild_dracut() {
 }
 
 case ${1:-} in
+--prebuilt)
+  # Fedora fork: no pre-built image is ever imported; dracut built every one.
+  ;;
 --pacman-install | --pacman-remove)
   # Fedora fork: only the excluded ALPM hooks pass these.
   echo "omarchy-boot-rebuild $1 is for pacman hooks; dnf and kernel-install build Fedora's boot images"
@@ -81,7 +85,7 @@ case ${1:-} in
       exit 2
       ;;
     -*)
-      echo "Usage: omarchy-boot-rebuild [KVER...] | --pacman-install | --pacman-remove" >&2
+      echo "Usage: omarchy-boot-rebuild [KVER...] | --prebuilt | --pacman-install | --pacman-remove" >&2
       exit 2
       ;;
     *) kernels+=("$1") ;;

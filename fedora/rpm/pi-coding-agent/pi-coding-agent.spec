@@ -1,4 +1,4 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/pi-coding-agent (1.6.1-1): upstream's
+# Mirrors omacom/omarchy-pkgs pkgbuilds/pi-coding-agent (1.8.0-1): upstream's
 # Bun release build under /usr/lib/pi-coding-agent, with a /usr/bin/pi wrapper.
 # Fedora's own pi-coding-agent (0.80.3, a Node build) has the same name; this
 # EVR is higher, so dnf takes ours from the COPR.
@@ -12,7 +12,7 @@
 %global __brp_mangle_shebangs_exclude_from ^%{_prefix}/lib/pi-coding-agent/
 
 Name:           pi-coding-agent
-Version:        1.6.1
+Version:        1.8.0
 Release:        1%{?dist}
 Summary:        Pi, a terminal coding agent that works with any model provider
 License:        MIT
@@ -60,5 +60,8 @@ chmod 0755 %{buildroot}%{_bindir}/pi
 %{_prefix}/lib/pi-coding-agent
 
 %changelog
+* Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.8.0-1
+- Update to 1.8.0, mirroring omarchy-pkgs.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.6.1-1
 - Package for Omadora, mirroring omarchy-pkgs.
