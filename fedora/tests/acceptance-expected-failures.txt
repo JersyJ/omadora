@@ -22,5 +22,4 @@ test/acceptance.d/shell-surfaces-test.sh  waits for the Apps menu on the omarchy
 # different step on most runs, including from the same snapshot (passed once in
 # five runs on 2026-10-13). Check menus across an external display on real
 # hardware (docs/INSTALL.md, hardware checks).
-test/acceptance.d/monitor-panel-test.sh  OCR misses the layout map's small "to arrange" hint, which the failure screenshot shows on screen (Fedora's fast OCR models)
 test/acceptance.d/overlay-monitor-test.sh  flaky: headless monitor hot-plug timing in the VM
