@@ -15,7 +15,10 @@ mkdir -p "$test_tmp/bin"
 cat >"$test_tmp/bin/ukify" <<'SH'
 #!/bin/bash
 for arg; do
-  case $arg in --output=*) out=${arg#--output=} ;; esac
+  case $arg in
+  --output=*) out=${arg#--output=} ;;
+  --cmdline=@*) { cat "${arg#--cmdline=@}"; echo; } >>"$UKIFY_LOG.cmdlines" ;;
+  esac
 done
 [[ " $* " != *" --linux="* ]] || echo "$*" >>"$UKIFY_LOG"
 printf 'uki\n' >"$out"
@@ -53,7 +56,7 @@ add_snapshot() {
 }
 
 new_machine() {
-  rm -rf "$test_tmp/store" "$test_tmp/top" "$test_tmp/esp" "$test_tmp/next" "$test_tmp/ukify.log"
+  rm -rf "$test_tmp/store" "$test_tmp/top" "$test_tmp/esp" "$test_tmp/next" "$test_tmp/ukify.log" "$test_tmp/ukify.log.cmdlines"
   mkdir -p "$test_tmp/store/current" "$test_tmp/esp"
   echo "${ns}89abcdef0123456789abcdef" >"$test_tmp/machine-id"
   : >"$test_tmp/store/state"
@@ -86,6 +89,20 @@ sync_boot
   fail "loader.conf points at a published image of an installed kernel" "$(cat "$test_tmp/esp/loader/loader.conf"; ls "$test_tmp/esp/EFI/Linux")"
 [[ ! -d $test_tmp/store/images/lts ]] || fail "the removed kernel's unpinned image goes"
 pass "a kernel that is no longer installed leaves the default and the store"
+
+# The live system comes with Tiny Omarchy: the same image and command line
+# with omarchy.tiny, never resuming a hibernated desktop, after the system and
+# before its snapshots.
+new_machine
+sed -i 's/^CMDLINE=.*/& resume=UUID=2 resume_offset=9/' "$test_tmp/store/images/live/manifest"
+add_snapshot "$test_tmp/top/@" 12 live
+sync_boot
+order=$(cut -f3 "$test_tmp/store/entries" | cut -c1-12 | tr '\n' '|')
+[[ $order == "Omarchy|Tiny Omarchy|Snapshot 12 |" ]] ||
+  fail "Tiny Omarchy follows the live system and comes before its snapshots" "$(cat "$test_tmp/store/entries")"
+grep -qx "root=UUID=1 rootflags=subvol=@ rw resume_offset=9 noresume omarchy.tiny" "$test_tmp/ukify.log.cmdlines" ||
+  fail "Tiny Omarchy boots the live command line with omarchy.tiny" "$(cat "$test_tmp/ukify.log.cmdlines")"
+pass "the live system comes with a Tiny Omarchy entry"
 
 new_machine
 sync_boot
@@ -287,6 +304,8 @@ mark_signed() { printf 'SIGNED-BY-OMARCHY-CA %s\n' "$1" >"$test_tmp/store/images
 
 new_sb_machine() {
   new_machine
+  printf '#!/bin/bash\nexit 1\n' >"$test_tmp/bin/omarchy-hw-aarch64"
+  chmod +x "$test_tmp/bin/omarchy-hw-aarch64"
   mkdir -p "$test_tmp/esp/EFI/systemd" "$test_tmp/esp/EFI/BOOT" "$test_tmp/esp/loader/entries" \
     "$test_tmp/top/@/etc" "$test_tmp/efivars"
   printf 'NAME="Omarchy"\n' >"$test_tmp/top/@/etc/os-release"
@@ -745,6 +764,85 @@ options root=UUID=1 rw foo--bar lockdown=integrity iommu.passthrough=0 intel_iom
 CONF
 run_sb_sync verify >/dev/null || fail "verify ignores -- embedded in a token and trailing --"
 pass "Secure Boot sync places switches before -- and verify enforces kernel-side switches"
+
+# aarch64 Secure Boot publishes aa64 loaders, omits intel_iommu=on, and checks
+# systemd-bootaa64.efi.signed on snapshot restore-stage.
+new_sb_machine
+printf '#!/bin/bash\nexit 0\n' >"$test_tmp/bin/omarchy-hw-aarch64"
+chmod +x "$test_tmp/bin/omarchy-hw-aarch64"
+rm -f "$test_tmp/esp/EFI/systemd/systemd-bootx64.efi" "$test_tmp/esp/EFI/BOOT/BOOTX64.EFI"
+printf 'systemd-boot stock\n' >"$test_tmp/esp/EFI/systemd/systemd-bootaa64.efi"
+printf 'systemd-boot stock\n' >"$test_tmp/esp/EFI/BOOT/BOOTAA64.EFI"
+printf 'secure_boot=enabled\n' >>"$test_tmp/store/state"
+run_sb_sync sync >/dev/null
+sb_conf=$test_tmp/esp/loader/entries/omarchy-$ns-live.conf
+for sw in "lockdown=integrity" "iommu.passthrough=0" "sysctl.kernel.kexec_load_disabled=1"; do
+  grep -q "$sw" "$sb_conf" || fail "aarch64 entry options include $sw" "$(cat "$sb_conf")"
+done
+! grep -q "intel_iommu=on" "$sb_conf" || fail "aarch64 entry omits intel_iommu=on" "$(cat "$sb_conf")"
+grep -q "SIGNED-BY-OMARCHY-CA" "$test_tmp/esp/EFI/systemd/systemd-bootaa64.efi" || fail "aarch64 signed loader installed"
+grep -q "SIGNED-BY-OMARCHY-CA" "$test_tmp/esp/EFI/BOOT/BOOTAA64.EFI" || fail "aarch64 signed fallback loader installed"
+[[ ! -e $test_tmp/esp/EFI/systemd/systemd-bootx64.efi ]] || fail "aarch64 sync does not write systemd-bootx64.efi"
+run_sb_sync verify >/dev/null || fail "aarch64 Secure Boot verify passes"
+add_image snap_aa64 linux-omarchy 7.1
+mark_signed snap_aa64
+add_snapshot "$test_tmp/top/@" 16 snap_aa64
+mkdir -p "$test_tmp/top/@/.snapshots/16/snapshot/usr/lib/modules/7.1" \
+  "$test_tmp/top/@/.snapshots/16/snapshot/usr/bin" \
+  "$test_tmp/top/@/.snapshots/16/snapshot/usr/lib/systemd/boot/efi"
+printf '#!/bin/bash\neffective_secure_boot() { :; }\n' >"$test_tmp/top/@/.snapshots/16/snapshot/usr/bin/omarchy-boot-sync"
+printf '#!/bin/bash\nexit 0\n' >"$test_tmp/top/@/.snapshots/16/snapshot/usr/bin/sbverify"
+chmod +x "$test_tmp/top/@/.snapshots/16/snapshot/usr/bin/sbverify"
+printf 'SIGNED-BY-OMARCHY-CA x64 only\n' >"$test_tmp/top/@/.snapshots/16/snapshot/usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed"
+out=$(run_sb_sync restore-stage 16 2>&1 || true)
+[[ $out == *"lacks a trusted signed systemd-boot loader"* ]] ||
+  fail "aarch64 restore-stage requires systemd-bootaa64.efi.signed, not x64" "$out"
+rm -f "$test_tmp/bin/omarchy-hw-aarch64"
+pass "aarch64 Secure Boot publishes aa64 loaders, omits intel_iommu=on, and validates aa64 restore loader"
+
+# aarch64 vmlinuz.efi.signed beside raw vmlinuz: UKI mode keeps raw vmlinuz,
+# Secure Boot Type 1 verifies and publishes vmlinuz.efi.signed, and x86_64
+# ignores any stray vmlinuz.efi.signed.
+new_sb_machine
+printf '#!/bin/bash\nexit 0\n' >"$test_tmp/bin/omarchy-hw-aarch64"
+chmod +x "$test_tmp/bin/omarchy-hw-aarch64"
+rm -f "$test_tmp/esp/EFI/systemd/systemd-bootx64.efi" "$test_tmp/esp/EFI/BOOT/BOOTX64.EFI"
+printf 'systemd-boot stock\n' >"$test_tmp/esp/EFI/systemd/systemd-bootaa64.efi"
+printf 'systemd-boot stock\n' >"$test_tmp/esp/EFI/BOOT/BOOTAA64.EFI"
+mkdir -p "$test_tmp/top/@/etc/kernel"
+printf 'root=UUID=1 rw\n' >"$test_tmp/top/@/etc/kernel/cmdline"
+printf 'RAW-ARM64-IMAGE\n' >"$test_tmp/raw-vmlinuz"
+printf 'SIGNED-BY-OMARCHY-CA SYSTEMD-STUB-AA64\n' >"$test_tmp/signed-vmlinuz"
+printf 'initramfs-aa64\n' >"$test_tmp/initramfs-aa64.img"
+run_sb_sync import linux-omarchy 7.2 "$test_tmp/raw-vmlinuz" "$test_tmp/initramfs-aa64.img" "$test_tmp/signed-vmlinuz" >/dev/null
+aa_img=$(basename "$(readlink "$test_tmp/store/current/linux-omarchy")")
+cmp -s "$test_tmp/raw-vmlinuz" "$test_tmp/store/images/$aa_img/vmlinuz" || fail "import preserves raw vmlinuz for UKI mode"
+cmp -s "$test_tmp/signed-vmlinuz" "$test_tmp/store/images/$aa_img/vmlinuz.efi.signed" || fail "import stores vmlinuz.efi.signed beside vmlinuz"
+: >"$test_tmp/ukify.log"
+run_sb_sync sync >/dev/null
+grep -q -- "--linux=$test_tmp/store/images/$aa_img/vmlinuz " "$test_tmp/ukify.log" ||
+  fail "UKI mode builds from raw vmlinuz, not vmlinuz.efi.signed" "$(cat "$test_tmp/ukify.log")"
+run_sb_sync secure-check >/dev/null || fail "aarch64 secure-check validates vmlinuz.efi.signed"
+run_sb_sync secure-enable >/dev/null || fail "aarch64 secure-enable switches to Type 1 using vmlinuz.efi.signed"
+cmp -s "$test_tmp/signed-vmlinuz" "$test_tmp/esp/omarchy-$ns/$aa_img/vmlinuz" ||
+  fail "aarch64 Type 1 publishes vmlinuz.efi.signed to ESP as vmlinuz"
+run_sb_sync verify >/dev/null || fail "aarch64 verify compares ESP vmlinuz against stored vmlinuz.efi.signed"
+run_sb_sync prefer linux-omarchy >/dev/null || fail "aarch64 prefer validates vmlinuz.efi.signed under Secure Boot"
+add_image unsigned_aa64 linux-lts 6.12
+ln -s ../images/unsigned_aa64 "$test_tmp/store/current/linux-lts"
+install_kernel "$test_tmp/top/@" linux-lts 6.12
+! run_sb_sync prefer linux-lts >/dev/null 2>&1 ||
+  fail "aarch64 prefer still refuses an unsigned kernel without vmlinuz.efi.signed"
+rm -f "$test_tmp/store/current/linux-lts"
+rm -rf "$test_tmp/top/@/usr/lib/modules/6.12"
+run_sb_sync secure-disable >/dev/null || fail "aarch64 secure-disable cleanly returns to UKI mode"
+# x86_64 ignores vmlinuz.efi.signed and refuses unsigned vmlinuz.
+printf '#!/bin/bash\nexit 1\n' >"$test_tmp/bin/omarchy-hw-aarch64"
+chmod +x "$test_tmp/bin/omarchy-hw-aarch64"
+! run_sb_sync secure-check >/dev/null 2>&1 ||
+  fail "x86_64 ignores stray vmlinuz.efi.signed and fails closed on unsigned vmlinuz"
+rm -f "$test_tmp/bin/omarchy-hw-aarch64"
+pass "aarch64 stores vmlinuz.efi.signed beside raw vmlinuz for Type 1 while UKI keeps raw vmlinuz"
 
 # Tight ESP multi-kernel rebuilds: publish the preferred live image first,
 # move loader.conf to it, and reclaim superseded non-default UKIs so peak extra

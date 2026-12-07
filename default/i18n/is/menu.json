@@ -1502,6 +1502,10 @@
   "appearance.dock.background.auto": {
     "label": "Sjálfvirkt Dock"
   },
+  "system.tiny": {
+    "label": "Endurræsa í Tiny",
+    "description": "Hyprland eitt og sér, fyrir lítið vinnsluminni eða sem leið til baka inn. Ekkert læsist í svefni. Þar til omarchy system tiny off"
+  },
   "setup.security.secure-boot": {
     "label": "Örugg ræsing"
   }
