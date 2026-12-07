@@ -1502,6 +1502,10 @@
   "appearance.dock.background.auto": {
     "label": "Awtomatikong Dock"
   },
+  "system.tiny": {
+    "label": "Reboot sa Tiny",
+    "description": "Hyprland lang, para sa kakaunting memory o bilang paraan pabalik. Walang lock sa sleep. Hanggang omarchy system tiny off"
+  },
   "setup.security.secure-boot": {
     "label": "Secure Boot"
   }

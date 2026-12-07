@@ -1502,6 +1502,10 @@
   "appearance.dock.background.auto": {
     "label": "Dock تلقائي"
   },
+  "system.tiny": {
+    "label": "إعادة التشغيل إلى Tiny",
+    "description": "Hyprland وحده، لذاكرة قليلة أو كطريقة للعودة. لا قفل عند السكون. حتى omarchy system tiny off"
+  },
   "setup.security.secure-boot": {
     "label": "الإقلاع الآمن"
   }
