@@ -40,11 +40,41 @@ grep -aq 'UPDATE exit=0' "$work/update.log" || die "omarchy update failed; see $
 before=$(grep -aoE 'BEFORE [^ ]+' "$work/update.log" | tail -1 | cut -d' ' -f2)
 after=$(grep -aoE 'AFTER [^ ]+' "$work/update.log" | tail -1 | cut -d' ' -f2)
 [[ -n $after && $after != "$before" ]] || die "omarchy did not move from $before"
-grep -aqE 'FAILED_UNITS 0$' "$work/update.log" || die "units failed after the update; see $work/update.log"
-grep -aqE '(^|[^_])AVC 0$' "$work/update.log" || die "SELinux denials after the update; see $work/update.log"
+# Failed units and denials are collected, not fatal here, so the reboot below
+# still runs: a unit that failed during the update may recover at boot.
+failures=()
+grep -aqE 'FAILED_UNITS 0$' "$work/update.log" || failures+=("units failed after the update; see $work/update.log")
+grep -aqE '(^|[^_])AVC 0$' "$work/update.log" || failures+=("SELinux denials after the update; see $work/update.log")
 # systemd's own SELinux checks (USER_AVC) can deny a package scriptlet while
 # selinux-policy reloads in the same transaction (seen: moby-engine's
 # mark-restart against selinux-policy 45.21, "Failed to set unit properties on
 # docker.service: Access denied"). That is Fedora's, and transient: report it.
 grep -aqE 'USER_AVC 0$' "$work/update.log" || warn "systemd SELinux denials (USER_AVC) during the update; see ausearch -m user_avc in the VM"
-info "omarchy update: $before -> $after, no failed units, no SELinux denials"
+if (( ${#failures[@]} == 0 )); then
+  info "omarchy update: $before -> $after, no failed units, no SELinux denials"
+else
+  warn "omarchy update: $before -> $after, but: ${failures[*]}"
+fi
+
+# Some changes take effect only at the next boot (4.6.0 moves the login screen
+# from SDDM to greetd). The VM's test watcher, from the kickstart it was
+# installed with, may know only the old login screen: give it one that knows
+# both, then reboot, log in with the password and check the new session.
+watcher=$(base64 -w0 <<'SCRIPT'
+#!/bin/bash
+until pgrep -u greetd -f 'ui/greeter\.qml' >/dev/null || pgrep -f sddm-greeter >/dev/null; do sleep 2; done
+echo "=== OMADORA GREETER" >/dev/ttyS0
+until loginctl list-sessions --no-legend | awk -v u="$(id -un 1000)" '$3 == u && $4 == "seat0"' | grep -q .; do sleep 2; done
+echo "=== OMADORA SESSION" >/dev/ttyS0
+SCRIPT
+)
+"$FEDORA_DIR/tests/vm-console.py" "echo $watcher | base64 -d >/tmp/watch; printf '%s\\n' '$password' | sudo -S -p '' install -m 0755 /tmp/watch /usr/local/sbin/omadora-test-watch; echo WATCHER \$?" | grep -aq 'WATCHER 0' || die "could not update the VM's test watcher"
+
+reboot_check="$session; echo \"DM \$(readlink -f /etc/systemd/system/display-manager.service)\"; s=\$(loginctl list-sessions --no-legend | awk -v u=\$(id -un) '\$3 == u && \$4 == \"seat0\" { print \$1; exit }'); echo \"SESSION \$(loginctl show-session \$s -p Type -p Desktop -p Service --value | paste -sd' ')\"; echo \"KEYRING_LOCKED \$(busctl --user get-property org.freedesktop.secrets /org/freedesktop/secrets/collection/login org.freedesktop.Secret.Collection Locked 2>&1)\"; echo \"FAILED_UNITS \$(systemctl --failed --no-legend | wc -l)\"; systemctl --failed --no-legend --plain | sed \"s/^/FAILED_UNIT /\"; echo \"AVC \$(printf '%s\\n' '$password' | sudo -S -p '' ausearch -m avc -ts boot 2>/dev/null | grep -c type=AVC)\""
+"$FEDORA_DIR/tests/vm-console.py" --login "$reboot_check" | tee "$work/update-reboot.log" | grep -aoE '(DM|SESSION|KEYRING_LOCKED|FAILED_UNITS|FAILED_UNIT|AVC) .*' || true
+grep -aE '^SESSION ' "$work/update-reboot.log" | grep -aw wayland | grep -aqw Hyprland || die "no Hyprland session after the reboot; see $work/update-reboot.log"
+grep -aqE 'KEYRING_LOCKED b false' "$work/update-reboot.log" || die "the login keyring stayed locked after the reboot; see $work/update-reboot.log"
+grep -aqE 'FAILED_UNITS 0$' "$work/update-reboot.log" || die "units failed after the reboot; see $work/update-reboot.log"
+grep -aqE '(^|[^_])AVC 0$' "$work/update-reboot.log" || die "SELinux denials after the reboot; see $work/update-reboot.log"
+info "after the reboot: $(grep -aoE 'DM [^ ]+' "$work/update-reboot.log" | tail -1 | cut -d' ' -f2), password login, keyring unlocked, no failed units, no SELinux denials"
+(( ${#failures[@]} == 0 )) || die "${failures[*]}"
