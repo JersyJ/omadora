@@ -70,11 +70,15 @@ SCRIPT
 )
 "$FEDORA_DIR/tests/vm-console.py" "echo $watcher | base64 -d >/tmp/watch; printf '%s\\n' '$password' | sudo -S -p '' install -m 0755 /tmp/watch /usr/local/sbin/omadora-test-watch; echo WATCHER \$?" | grep -aq 'WATCHER 0' || die "could not update the VM's test watcher"
 
-reboot_check="$session; echo \"DM \$(readlink -f /etc/systemd/system/display-manager.service)\"; s=\$(loginctl list-sessions --no-legend | awk -v u=\$(id -un) '\$3 == u && \$4 == \"seat0\" { print \$1; exit }'); echo \"SESSION \$(loginctl show-session \$s -p Type -p Desktop -p Service --value | paste -sd' ')\"; echo \"KEYRING_LOCKED \$(busctl --user get-property org.freedesktop.secrets /org/freedesktop/secrets/collection/login org.freedesktop.Secret.Collection Locked 2>&1)\"; echo \"FAILED_UNITS \$(systemctl --failed --no-legend | wc -l)\"; systemctl --failed --no-legend --plain | sed \"s/^/FAILED_UNIT /\"; echo \"AVC \$(printf '%s\\n' '$password' | sudo -S -p '' ausearch -m avc -ts boot 2>/dev/null | grep -c type=AVC)\""
-"$FEDORA_DIR/tests/vm-console.py" --login "$reboot_check" | tee "$work/update-reboot.log" | grep -aoE '(DM|SESSION|KEYRING_LOCKED|FAILED_UNITS|FAILED_UNIT|AVC) .*' || true
+reboot_check="$session; echo \"DM \$(readlink -f /etc/systemd/system/display-manager.service)\"; s=\$(loginctl list-sessions --no-legend | awk -v u=\$(id -un) '\$3 == u && \$4 == \"seat0\" { print \$1; exit }'); echo \"SESSION \$(loginctl show-session \$s -p Type -p Desktop -p Service --value | paste -sd' ')\"; echo \"KEYRING_LOCKED \$(busctl --user get-property org.freedesktop.secrets /org/freedesktop/secrets/collection/login org.freedesktop.Secret.Collection Locked 2>&1)\"; echo \"FAILED_UNITS \$(systemctl --failed --no-legend | wc -l)\"; systemctl --failed --no-legend --plain | sed \"s/^/FAILED_UNIT /\"; echo \"AVC \$(printf '%s\\n' '$password' | sudo -S -p '' ausearch -m avc -ts boot 2>/dev/null | grep -c type=AVC)\"; echo \"SD_AVC \$(printf '%s\\n' '$password' | sudo -S -p '' journalctl -b -q --grep 'avc:  denied' | wc -l)\"; printf '%s\\n' '$password' | sudo -S -p '' journalctl -b -q --grep 'avc:  denied' -o cat | sed 's/^/SD_DENIED /'"
+"$FEDORA_DIR/tests/vm-console.py" --login "$reboot_check" | tee "$work/update-reboot.log" | grep -aoE '(DM|SESSION|KEYRING_LOCKED|FAILED_UNITS|FAILED_UNIT|AVC|SD_AVC|SD_DENIED) .*' || true
 grep -aE '^SESSION ' "$work/update-reboot.log" | grep -aw wayland | grep -aqw Hyprland || die "no Hyprland session after the reboot; see $work/update-reboot.log"
 grep -aqE 'KEYRING_LOCKED b false' "$work/update-reboot.log" || die "the login keyring stayed locked after the reboot; see $work/update-reboot.log"
 grep -aqE 'FAILED_UNITS 0$' "$work/update-reboot.log" || die "units failed after the reboot; see $work/update-reboot.log"
 grep -aqE '(^|[^_])AVC 0$' "$work/update-reboot.log" || die "SELinux denials after the reboot; see $work/update-reboot.log"
+# A user's systemd checks SELinux itself but cannot write to the audit log, so
+# what it denies (the login screen asking the greetd user's systemd to start a
+# unit) is only in the journal.
+grep -aqE 'SD_AVC 0$' "$work/update-reboot.log" || die "systemd SELinux denials after the reboot (SD_DENIED in $work/update-reboot.log)"
 info "after the reboot: $(grep -aoE 'DM [^ ]+' "$work/update-reboot.log" | tail -1 | cut -d' ' -f2), password login, keyring unlocked, no failed units, no SELinux denials"
 (( ${#failures[@]} == 0 )) || die "${failures[*]}"
