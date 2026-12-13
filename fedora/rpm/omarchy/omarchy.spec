@@ -11,6 +11,12 @@
 %global omarchy_release @RELEASE@
 
 %global debug_package %{nil}
+# Fedora clamps every file's mtime to the %%changelog date, which never moves,
+# so each build installs the shell's QML and JS with the same timestamp.
+# Quickshell's QML disk cache (~/.cache/quickshell/qmlcache) trusts that
+# timestamp and keeps running the previous release's compiled code after an
+# update: the background plugin failed to load and the wallpaper went blank.
+%global source_date_epoch_from_changelog 0
 %global __brp_python_bytecompile %{nil}
 %global __brp_mangle_shebangs %{nil}
 
