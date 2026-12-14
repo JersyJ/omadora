@@ -1,0 +1,18 @@
+Fedora fork: keep the login screen's Hyprland out of the greetd user's systemd,
+which SELinux denies to the login screen (fedora/docs/DECISIONS.md).
+
+--- a/default/splash/greeter
++++ b/default/splash/greeter
+@@ -28,6 +28,12 @@
+   export AQ_SPLASH_ADOPT=1
+ fi
+ 
++# Fedora fork: no systemd session integration for the login screen. Hyprland
++# would start hyprland-session.target and, on exit, stop graphical-session.target
++# in the greetd user's own systemd, which SELinux refuses to the login screen
++# (xdm_t). The greeter starts nothing through systemd, so it needs neither.
++export HYPRLAND_NO_SD_TARGET=1 HYPRLAND_NO_SD_VARS=1
++
+ # Hyprland itself, not start-hyprland: after a crash that restarts it in safe
+ # mode, which ignores --config and so has no greeter. greetd starts a new
+ # greeter when this one ends, however it ends. Its output goes to the journal,
