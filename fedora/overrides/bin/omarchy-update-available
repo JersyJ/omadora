@@ -5,11 +5,14 @@
 set -euo pipefail
 
 updates=()
+check_failed=0
 
 if [[ $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
   upstream=$(git -C "$OMARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
   if [[ -n $upstream ]]; then
-    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" fetch --quiet 2>/dev/null || true
+    if ! GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" fetch --quiet 2>/dev/null; then
+      check_failed=1
+    fi
     behind=$(git -C "$OMARCHY_PATH" rev-list --count "HEAD..$upstream" 2>/dev/null || echo 0)
 
     if (( behind > 0 )); then
@@ -24,12 +27,14 @@ fi
 # named packages, or of all packages without names, have a newer version in
 # the repositories, and print them as checkupdates would:
 # "<name> <installed> -> <available>". Of several installed versions (kept
-# kernels) the one rpm installed last is shown.
+# kernels) the one rpm installed last is shown. Fails when dnf cannot check.
 pending_upgrades() {
-  timeout 120 dnf -q repoquery --upgrades --latest-limit 1 --queryformat '%{name} %{version}-%{release}\n' "$@" 2>/dev/null |
-    awk 'FILENAME == "-" { print $1, installed[$1], "->", $2; next } { installed[$2] = $3 }' \
-      <(rpm -qa --queryformat '%{INSTALLTIME} %{NAME} %{VERSION}-%{RELEASE}\n' | sort -n) - |
-    sort -u || true
+  local available
+  available=$(timeout 120 dnf -q repoquery --upgrades --latest-limit 1 --queryformat '%{name} %{version}-%{release}\n' "$@" 2>/dev/null) || return
+  [[ -n $available ]] || return 0
+  awk 'FILENAME == "-" { print $1, installed[$1], "->", $2; next } { installed[$2] = $3 }' \
+    <(rpm -qa --queryformat '%{INSTALLTIME} %{NAME} %{VERSION}-%{RELEASE}\n' | sort -n) - <<<"$available" |
+    sort -u
 }
 
 # There is no omarchy-dev package on Fedora; a development install is the
@@ -41,17 +46,35 @@ fi
 
 # Until the first omarchy update, any package counts: a machine installed from
 # older media needs one even when Omarchy's own package is current.
-if ! omarchy-done check first-update; then
-  mapfile -t pending < <(pending_upgrades)
-  updates+=("${pending[@]}")
+first_update_done=1
+if [[ ! -f /var/lib/omarchy/first-update ]] && ! omarchy-done check first-update; then
+  first_update_done=0
+fi
+
+if (( ! first_update_done )); then
+  if check_output=$(pending_upgrades); then
+    if [[ -n $check_output ]]; then
+      mapfile -t pending <<<"$check_output"
+      updates+=("${pending[@]}")
+    fi
+  else
+    check_failed=1
+  fi
 elif [[ -n $package ]]; then
-  update=$(pending_upgrades "$package" | awk -v package="$package" '$1 == package { print; exit }' || true)
-  [[ -z $update ]] || updates+=("$update")
+  if check_output=$(pending_upgrades "$package"); then
+    update=$(awk -v package="$package" '$1 == package { print; exit }' <<<"$check_output")
+    [[ -z $update ]] || updates+=("$update")
+  else
+    check_failed=1
+  fi
 fi
 
 if (( ${#updates[@]} > 0 )); then
   printf '%s\n' "${updates[@]}"
   exit 0
+elif (( check_failed )); then
+  echo "Could not check for Omarchy updates" >&2
+  exit 2
 else
   echo "Omarchy is up to date"
   exit 1

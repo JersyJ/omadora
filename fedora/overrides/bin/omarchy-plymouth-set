@@ -7,7 +7,8 @@
 # omarchy:hidden=true
 
 # Fedora fork: upstream 4.6.0 replaced Plymouth's unlock screen and SDDM with
-# its own boot splash and greetd, and removed this command. Omadora keeps
+# its own boot splash and greetd, and removed this command (4.6.3 brought it
+# back as a no-op for old theme hooks). Omadora keeps
 # Plymouth, so this is the 4.6.0-rc1 publisher, with four changes: the
 # initramfs is rebuilt with dracut, the asset lists follow 4.6.0's
 # default/plymouth (shutdown.png added; preview-unlock.png and logos/oma.png are
