@@ -89,7 +89,7 @@ rm -rf %{buildroot}%{_datadir}/licenses/folio %{buildroot}%{_docdir}/folio
 %{_bindir}/folio
 %{_datadir}/applications/folio.desktop
 %{_datadir}/applications/folio-chooser.desktop
-%{_datadir}/dbus-1/services/org.freedesktop.FileManager1.service
+%{_datadir}/dbus-1/services/org.omarchy.folio.FileManager1.service
 %{_datadir}/dbus-1/services/org.freedesktop.impl.portal.desktop.folio.service
 %{_datadir}/folio
 %{_datadir}/icons/hicolor/scalable/apps/folio.svg

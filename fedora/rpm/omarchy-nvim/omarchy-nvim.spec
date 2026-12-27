@@ -4,6 +4,8 @@
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
+%global __strip /bin/true
+%global _build_id_links none
 %global pkgs_commit 469d9e8d273ab8dace789a23ab22f246da4c5ec3
 %global starter_commit 803bc181d7c0d6d5eeba9274d9be49b287294d99
 
@@ -15,7 +17,8 @@ License:        MIT
 URL:            https://github.com/LazyVim/LazyVim
 Source0:        https://github.com/LazyVim/starter/archive/%{starter_commit}.tar.gz#/%{name}-starter-%{version}.tar.gz
 Source1:        https://github.com/omacom/omarchy-pkgs/archive/%{pkgs_commit}.tar.gz#/omarchy-pkgs-%{pkgs_commit}.tar.gz
-BuildArch:      noarch
+# Mason puts compiled formatters (shfmt, stylua) into the plugin tree.
+ExclusiveArch:  x86_64
 BuildRequires:  git
 BuildRequires:  gcc
 BuildRequires:  nodejs

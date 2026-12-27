@@ -16,7 +16,7 @@ amdsmi	amdsmi	fedora
 amp-cli	amp	mise:amp	registry amp (npm:@ampcode/cli); releases daily, so it needs mise's 24h cooldown off, which omadora_pkg_add sets (MISE_MINIMUM_RELEASE_AGE=0), as upstream's wrappers do
 amp-desktop-bin		todo	Amp ships only a .deb; would need a recipe in our COPR
 anduril-bluechip-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
-antigravity		todo	Google publishes an RPM repository (us-central1-yum.pkg.dev/projects/antigravity-auto-updater-dev/antigravity-rpm); needs an on-demand repo file and key
+antigravity		todo	skipped for now (2026-12-27): Google's yum repository has only the old IDE (1.23.2); Antigravity 2 comes as a .deb, a tarball and an apt repository, so it needs a repack like claude-desktop
 antigravity-cli	agy	mise:antigravity-cli	no Fedora package; registry id (aqua:google-antigravity/antigravity-cli), the id 1795441383 checks
 apple-bcm-firmware		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 apple-bcm-firmware-fetcher		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
@@ -148,7 +148,7 @@ helix	helix	fedora
 herdr	herdr	ours	Spec: whelanh/omarchy-fedora (MIT)
 hermes-desktop		todo	build fails: Vite's native bundler (rolldown) segfaults in the Fedora 45 COPR build (fedora/rpm/hermes-desktop); under investigation
 heroic-games-launcher-bin	com.heroicgameslauncher.hgl	flatpak	verified on Flathub
-hex-bin		todo	Anomaly publishes an RPM (hex) but no repository, and the only COPR (scottames/anomalyco) is marked personal use; needs a repack in our COPR like voxtype-bin
+hex-bin	hex-bin	ours	Anomaly's release binary (fedora/rpm/hex-bin)
 hey-cli	hey	mise:hey-cli	no Fedora package; registry id (github:basecamp/hey-cli), the id 1795441383 checks
 hp-omnibook-3-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 hp-omnibook-ultra-14-audio		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
@@ -191,7 +191,7 @@ lib32-vulkan-intel	mesa-vulkan-drivers.i686	fedora	Fedora's multilib Mesa Vulkan
 lib32-vulkan-radeon	mesa-vulkan-drivers.i686	fedora	Fedora's multilib Mesa Vulkan holds every vendor's driver, as vulkan-radeon's row
 libappindicator	libappindicator-gtk3	fedora	Arch's libappindicator is the GTK 3 build (it replaced libappindicator-gtk3)
 libappindicator-gtk3	libappindicator-gtk3	fedora	
-libfido2	libfido2	fedora	
+libfido2	libfido2 fido2-tools	fedora	Fedora splits out fido2-token, which Setup > Security > FIDO2 runs
 libfprint	libfprint	fedora	
 libfprint-git	libfprint	fedora	Arch development build; Fedora's release build
 libpulse	pulseaudio-libs	fedora	
@@ -242,7 +242,7 @@ macbook12-spi-driver-dkms		drop	hardware not supported by this fork (HP ZBook 8 
 man-db	man-db	fedora	
 mangohud	mangohud	fedora	
 maplemono-nf-cn		todo	the full family; not in Fedora. Not drop: the font menu's guard would read it as installed
-maplemono-nf-cn-basic		todo	not in Fedora; whelanh/omarchy builds it for F45, so it needs a recipe in our COPR (Spec: whelanh/omarchy-fedora, MIT)
+maplemono-nf-cn-basic	maplemono-nf-cn-basic	ours	mirrors omarchy-pkgs (fedora/rpm/maplemono-nf-cn-basic)
 mariadb-libs	mariadb-connector-c	fedora	
 microsoft-edge-stable-bin	microsoft-edge-stable	repo:microsoft-edge	
 microsoft-surface-laptop-7-support		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
@@ -312,7 +312,7 @@ openbsd-netcat	netcat	fedora	Fedora's netcat is the OpenBSD one
 opencl-amd		todo	AUR only, never installed on Fedora. todo keeps omarchy-pkg-present false; drop would report it installed and skip the ROCm tools (migration 1796379325)
 openclaw	openclaw	fedora	
 opencode	opencode	mise:opencode	no Fedora package; registry id (npm:@opencode/cli, needs nodejs from base), the id 1795441383 checks
-opencode-desktop		todo	only a GitHub release RPM with no repository, or Flathub's unverified ai.opencode.opencode; source not decided
+opencode-desktop	opencode-desktop	ours	OpenCode's unsigned release RPM repacked (fedora/rpm/opencode-desktop)
 openrazer-driver		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 openrazer-driver-dkms		drop	hardware not supported by this fork (HP ZBook 8 G2i only)
 openrouter-ori	ori	mise:ori	no Fedora package; registry id (aqua:OpenRouterLabs/ori-releases), the id 1795441383 checks
