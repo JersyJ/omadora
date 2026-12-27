@@ -1,4 +1,4 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/qtengine (0.2.4-10).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/qtengine (0.2.4-12).
 # BuildRequires for Fedora's Qt and KF packages follow
 # KernelFreeze/caelestia-shell-fedora's qtengine.spec (MIT).
 
@@ -14,7 +14,7 @@
 
 Name:           qtengine
 Version:        0.2.4
-Release:        10%{?dist}
+Release:        12%{?dist}
 Summary:        Easily configurable Qt6 platform theme using KDE color schemes
 License:        BSD-2-Clause
 URL:            https://github.com/kossLAN/qtengine
@@ -94,5 +94,8 @@ as the Qt6 build.
 %{_qt5_plugindir}/styles/libqt5engine-style.so
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.2.4-12
+- Rebuild, following omarchy-pkgs 469d9e8d.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.2.4-10
 - Package for Omadora, split into Qt6 and Qt5 builds like the PKGBUILD.

@@ -10,7 +10,7 @@ its boot entries, not in a boot image, so nothing is rebuilt. Omadora only.
 
 --- a/agent_local.py
 +++ b/agent_local.py
-@@ -68,30 +68,17 @@
+@@ -72,30 +72,17 @@
  # The same drop-in Omarchy writes on AMD and Intel machines (omarchy-apply-gpu-memory; before
  # omacom/omarchy#19765, omarchy-apply-amd-gpu-memory), named from when only AMD got it, so a raise
  # already waiting is found whichever wrote it.
@@ -45,9 +45,9 @@ its boot entries, not in a boot image, so nothing is rebuilt. Omadora only.
 +pages=$2 group=${1##*/}
 +exec /usr/bin/omarchy-boot-cmdline set "${group%.conf}" "ttm.pages_limit=$pages"
  """
- RAM_CLASSES = (32, 64, 96, 128, 192, 256, 512)
+ RAM_CLASSES = (32, 48, 64, 96, 128, 192, 256, 512)
  VRAM_CLASSES = (8, 10, 12, 16, 24, 32, 48, 80, 96)
-@@ -652,10 +639,10 @@
+@@ -711,10 +698,10 @@
      raise LocalError(f"The kernel already lets the GPU map {limit_gib:.1f} GiB, but it addresses {gpu['memory_gib']:.1f}{hint}")
    if pending_pages_limit() >= pages:
      return

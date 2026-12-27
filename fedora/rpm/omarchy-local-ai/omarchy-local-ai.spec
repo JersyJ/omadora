@@ -1,4 +1,4 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-local-ai (0.22.0-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-local-ai (0.27.0-1).
 #
 # A Python engine (standard library only) and the recipe catalog it reads from
 # its own install directory, so the two ship as one tree under
@@ -17,7 +17,7 @@
 %global __brp_python_bytecompile %{nil}
 
 Name:           omarchy-local-ai
-Version:        0.22.0
+Version:        0.27.0
 Release:        1%{?dist}
 Summary:        Run open models locally for Omarchy's coding agents, with curated recipes per machine
 License:        MIT
@@ -66,6 +66,10 @@ ln -s ../share/%{name}/omarchy-local-ai %{buildroot}%{_bindir}/%{name}
 %{_datadir}/%{name}
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.27.0-1
+- Update to 0.27.0, following omarchy-pkgs 469d9e8d; both Fedora patches
+  remade.
+
 * Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.22.0-1
 - Update to 0.22.0, mirroring omarchy-pkgs; both Fedora patches remade.
 

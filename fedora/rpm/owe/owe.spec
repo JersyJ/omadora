@@ -1,16 +1,16 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/owe (0.2.20-2).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/owe (0.2.22-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 
 Name:           owe
-Version:        0.2.20
-Release:        2%{?dist}
+Version:        0.2.22
+Release:        1%{?dist}
 Summary:        Wallpaper engine for Omarchy
 License:        MIT
 URL:            https://github.com/omacom/owe
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-%global pkgs_commit 8c263bce0d5e99a4ca14ba3572d13d91b5e26595
+%global pkgs_commit 469d9e8d273ab8dace789a23ab22f246da4c5ec3
 Source1:        https://raw.githubusercontent.com/omacom/omarchy-pkgs/%{pkgs_commit}/pkgbuilds/owe/package-restart
 BuildRequires:  gcc
 BuildRequires:  meson
@@ -80,6 +80,9 @@ fi
 %{_libexecdir}/owe/package-restart
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.2.22-1
+- Update to 0.2.22, following omarchy-pkgs 469d9e8d.
+
 * Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.2.20-2
 - Update to the release pinned in omarchy-pkgs 8c263bce (Arch pkgrel 2 rebuilds
   against ffmpeg 9.1 and mpv 0.42).

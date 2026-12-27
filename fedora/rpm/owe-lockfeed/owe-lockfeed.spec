@@ -1,10 +1,10 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/owe-lockfeed (0.2.20-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/owe-lockfeed (0.2.22-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 
 Name:           owe-lockfeed
-Version:        0.2.20
+Version:        0.2.22
 Release:        1%{?dist}
 Summary:        QML lock screen video feed for OWE
 License:        MIT
@@ -37,6 +37,9 @@ ctest --test-dir build --output-on-failure
 %{_libdir}/qt6/qml/Owe/LockFeed
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.2.22-1
+- Update to 0.2.22, following omarchy-pkgs 469d9e8d.
+
 * Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.2.20-1
 - Update to the release pinned in omarchy-pkgs 8c263bce.
 

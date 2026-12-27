@@ -1,11 +1,11 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/gliff (0.4.3-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/gliff (0.5.1-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 %global _lto_cflags %{nil}
 
 Name:           gliff
-Version:        0.4.3
+Version:        0.5.1
 Release:        1%{?dist}
 Summary:        Hyprland remote desktop over SSH
 License:        MIT AND BSD-2-Clause
@@ -64,6 +64,9 @@ install -Dm644 pkgbuild/gliff.desktop %{buildroot}%{_datadir}/applications/gliff
 %{_datadir}/applications/gliff.desktop
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.5.1-1
+- Update to 0.5.1, following omarchy-pkgs 469d9e8d.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.4.3-1
 - Update to 0.4.3, the release pinned in omarchy-pkgs 78b5ca75.
 

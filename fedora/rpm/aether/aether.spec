@@ -1,10 +1,10 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/aether (4.33.0-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/aether (5.1.0-1).
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
 
 Name:           aether
-Version:        4.33.0
+Version:        5.1.0
 Release:        1%{?dist}
 Summary:        Desktop theming application for Omarchy
 License:        MIT
@@ -41,6 +41,9 @@ install -D -m 0644 assets/aether-icon-512.png %{buildroot}%{_datadir}/icons/hico
 %{_datadir}/icons/hicolor/512x512/apps/aether.png
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 5.1.0-1
+- Update to 5.1.0, following omarchy-pkgs 469d9e8d.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 4.33.0-1
 - Update to the release pinned in omarchy-pkgs 78b5ca75; ship the new LICENSE.
 
