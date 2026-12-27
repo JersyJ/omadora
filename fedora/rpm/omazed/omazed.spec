@@ -1,7 +1,7 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omazed (2.3.0-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omazed (2.3.1-1).
 
 Name:           omazed
-Version:        2.3.0
+Version:        2.3.1
 Release:        1%{?dist}
 Summary:        Live theme switching for Zed in Omarchy
 License:        MIT
@@ -40,6 +40,9 @@ install -D -m 0755 omazed-font.sh %{buildroot}%{_bindir}/omazed-font.sh
 %{_bindir}/omazed-font.sh
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2.3.1-1
+- Update to 2.3.1, following omarchy-pkgs 469d9e8d.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2.3.0-1
 - Update to 2.3.0-1: translucent Zed theme when Omarchy's windows are glassy.
 

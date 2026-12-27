@@ -5,6 +5,11 @@
 
 set -e
 
+if (( $# != 0 )); then
+  echo "Usage: omarchy-update-pkg-prune" >&2
+  exit 2
+fi
+
 # Fedora fork: dnf keeps no package cache by default (keepcache=0), so this
 # only removes what an interrupted transaction left behind. Downgrades come
 # from the repositories or from a snapper snapshot instead.

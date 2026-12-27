@@ -3,14 +3,14 @@
 # for files upstream does not have. fedora/build/assemble fails when upstream's
 # file changes, so its change gets ported before the override ships again.
 # Update a pin with: fedora/bin/pin-override <path>
-bin/omarchy-boot-cmdline	d835c6e545e0f65306c3df7a566f95d89b753191
+bin/omarchy-boot-cmdline	f9e17f487b8bb47c17f74c3d4b6a51552722e8f6
 bin/omarchy-boot-rebuild	f943e6f47a6ab66251aa1f2a7c952b3c323e5ec7
 bin/omarchy-channel-current	cc35e13c2ef533ec143cf7f8912f4f8d1e64e371
 bin/omarchy-debug	c58a9559f44c0001e7d4856163dbcfb6b302d664
 bin/omarchy-install-service-sunshine	c215584b1045c4c64f135686d498ba6ae65b82f7
 bin/omarchy-locale-generate	a3d3c28b6d6fedbfaf9c8b112742f617d7d1aeed
 bin/omarchy-pkg-add	2e8451585e4f8a255b00bb3c1822524be4dd139c
-bin/omarchy-pkg-add-curated	a29700f962d8dc98767b84a97ac7b54d81a0e313
+bin/omarchy-pkg-add-curated	60549340b8159114a2e49002b38231c727c385cf
 bin/omarchy-pkg-aur-accessible	fae95172a9e2464854e7cadcc49175078b841167
 bin/omarchy-pkg-aur-add	c1738dc38c4e4cf74a33e76a4debd0c62aaac80a
 bin/omarchy-pkg-aur-install	dc393b8dc304555d97766196f7b2eb7b6e661953
@@ -19,21 +19,21 @@ bin/omarchy-pkg-install	e5e0fb429f8f3215b737ac7bbbc76ac459d4d7aa
 bin/omarchy-pkg-missing	b282d2f33683fd2cf18aea08ec389871bc4f06a7
 bin/omarchy-pkg-present	0a0645bda16700d914a4d064043fd4edef58f1f2
 bin/omarchy-pkg-remove	37ca448e9b592c32902d073c4380990449884f93
-bin/omarchy-plymouth-set	new
-bin/omarchy-refresh-limine	cd67e2ee6d8d1e19df4b0b4082f00a8a962fb20e
+bin/omarchy-plymouth-set	78547dd905fd785869a86520f909145d6793450b
+bin/omarchy-refresh-limine	f38db9ab91f0a641f9c395330d6f73206f87ccfd
 bin/omarchy-refresh-plymouth	new
 bin/omarchy-reinstall-pkgs	c8f836817174a72176cba2ee71b93cab303a8e5a
 bin/omarchy-remove-security-sshd	197b116395c6bd4cb833d551988f3f9be7125626
 bin/omarchy-remove-service-sunshine	698f42e9b09fcfd82b85af779e4e31d0eb5382a6
 bin/omarchy-setup-security-sshd	d70d46cc528cca353a915169e100e3e56f546726
 bin/omarchy-snapshot	2bad5551dca4c5a0fb985c973dfa2d49cf2db023
-bin/omarchy-system-login	800ddbbc245b58fb550c54129f661aa67daaa7db
+bin/omarchy-system-login	940d9ebb90d5a080407c377b4939f36d72529526
 bin/omarchy-update-analyze-logs	508be93558d7f21e1800e1592f3084a0db32d3a7
-bin/omarchy-update-aur-pkgs	f7c7fe1332ab3c0a58ea7356f9fff092772a11a1
-bin/omarchy-update-available	eb185c170ed8dd1c1025edb29f023a6bab161485
-bin/omarchy-update-keyring	4f57503e73789f4b0d60fb993db10301864ec185
+bin/omarchy-update-aur-pkgs	a892b74c24e9e44a6eab91471a3901e0730168cf
+bin/omarchy-update-available	ae6a402ae49756a658654888083235fc8bd7f2b5
+bin/omarchy-update-keyring	ab9b0f0b1e50f63c825f24ea1cb562a6a4567b74
 bin/omarchy-update-orphan-pkgs	79e41d809ebbc57b1c82e6ce9e58e33ec412791b
-bin/omarchy-update-pkg-prune	6cb7c90f7ca5a1c8d1e07f70450b28bb79df0217
+bin/omarchy-update-pkg-prune	7d14b509bec1af8d345386c99ed1365844a3903c
 bin/omarchy-update-system-pkgs	9dd930221122f20498ba2081ee00a13377621218
 bin/omarchy-upload-log	27d486a823eba270767c7ab03c62d5f12198c123
 bin/omarchy-version	40b10a344acedc32359cb51c4c570bfcfa06dd68
@@ -48,7 +48,7 @@ install/config/locale.sh	e70713fb358011b48ea6b2e19eee47c50df65dae
 install/config/pacman-keyring.sh	bae287e0974fb72d6b3102aa2d444455dfb4824d
 install/config/snapper.sh	34e2ba2cabb7e72558e163e3fa776eb7680494fe
 install/config/theme-system.sh	5eeca3ab3e998281c3621d9c20bbd651cab85998
-install/hardware/all.sh	9cfc238910303af13b3c149713d319073adfeeea
+install/hardware/all.sh	6377623747e499600d3543d8905aac52bfd68011
 install/login/greetd.sh	931a1eb2e4650db0e70b265f5ca11ec42503de3f
 install/post-install/pacman.sh	44bea6aa3d4596288d0c41d57c30abf549dd55a3
 install/user/default-keyring.sh	63f70798c0a426a6dfe2ab871846850d8b76aa38

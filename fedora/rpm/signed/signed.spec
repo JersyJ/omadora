@@ -1,11 +1,11 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/signed (0.3.2-4).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/signed (0.3.2-8).
 # Based on whelanh/omarchy-fedora (MIT).
 
 %global debug_package %{nil}
 
 Name:           signed
 Version:        0.3.2
-Release:        4%{?dist}
+Release:        8%{?dist}
 Summary:        Sign PDFs and fill them in with text and dates
 
 License:        MIT
@@ -59,6 +59,9 @@ install -Dm644 README.md %{buildroot}%{_datadir}/doc/%{name}/README.md
 %{_datadir}/applications/signed.desktop
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.3.2-8
+- Rebuild, following omarchy-pkgs 469d9e8d.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.3.2-4
 - Update to 0.3.2-4: built with CMake, needs nss-tools for the digital seal.
 

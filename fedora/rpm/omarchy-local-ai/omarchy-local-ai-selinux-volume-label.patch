@@ -12,7 +12,7 @@ is outside Omadora's support.
 
 --- a/agent_local.py
 +++ b/agent_local.py
-@@ -2544,7 +2544,7 @@
+@@ -2890,7 +2890,7 @@
      # loopback only, on the model's own port.
      lines += [
        "Network=host",
@@ -21,12 +21,12 @@ is outside Omadora's support.
        "Volume=" + rank_mount(runtime, f"{model_base}/{rank_folder(fileset, 0, runtime)}"),
        f"EnvironmentFile=%h/.local/state/omarchy/agent-local/pair/{rid}.env",
        "Ulimit=stack=67108864:67108864",
-@@ -2555,7 +2555,7 @@
+@@ -2901,7 +2901,7 @@
      lines += [
        f"Network={NETWORK_UNIT}",
        f"PublishPort=127.0.0.1:{port}:{runtime['port']}",
 -      f"Volume={model_base}/{fileset}:/models:ro",
 +      f"Volume={model_base}/{fileset}:/models:ro,z",
      ]
-   lines.append(f"Secret={SECRET},type=env,target={KEY_ENV}")
-   if "env" in key_mapping:
+   if "file_arg" in key_mapping:
+     lines.append(f"Secret={SECRET},type=mount,target={KEY_FILE},mode=0600")

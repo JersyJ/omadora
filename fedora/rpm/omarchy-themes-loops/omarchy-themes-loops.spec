@@ -1,7 +1,7 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-themes-loops (2026.11.30-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-themes-loops (2026.12.23.1-1).
 
 Name:           omarchy-themes-loops
-Version:        2026.11.30
+Version:        2026.12.23.1
 Release:        1%{?dist}
 Summary:        Live background loops for the Omarchy themes
 License:        MIT
@@ -40,6 +40,9 @@ done
 %{_datadir}/omarchy/themes/*/backgrounds/loops
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.12.23.1-1
+- Update to 2026.12.23.1, following omarchy-pkgs 469d9e8d.
+
 * Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.11.30-1
 - Update to 2026.11.30 (omarchy-pkgs 8c263bce).
 

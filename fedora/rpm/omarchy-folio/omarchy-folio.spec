@@ -1,4 +1,4 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/folio (0.8.4-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/folio (0.8.7-1).
 # The package name follows whelanh/omarchy-fedora (MIT): Fedora ships an
 # unrelated folio (Toolstack's Markdown notes app, 26.x), which would win
 # dnf's version comparison against Folio's 0.x and own /usr/share/doc/folio. The
@@ -8,7 +8,7 @@
 %global debug_package %{nil}
 
 Name:           omarchy-folio
-Version:        0.8.4
+Version:        0.8.7
 Release:        1%{?dist}
 Summary:        Files: Omarchy's file manager, quiet, keyboard-first and following the theme
 License:        MIT
@@ -89,13 +89,16 @@ rm -rf %{buildroot}%{_datadir}/licenses/folio %{buildroot}%{_docdir}/folio
 %{_bindir}/folio
 %{_datadir}/applications/folio.desktop
 %{_datadir}/applications/folio-chooser.desktop
-%{_datadir}/dbus-1/services/org.freedesktop.FileManager1.service
+%{_datadir}/dbus-1/services/org.omarchy.folio.FileManager1.service
 %{_datadir}/dbus-1/services/org.freedesktop.impl.portal.desktop.folio.service
 %{_datadir}/folio
 %{_datadir}/icons/hicolor/scalable/apps/folio.svg
 %{_datadir}/xdg-desktop-portal/portals/folio.portal
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.8.7-1
+- Update to 0.8.7, following omarchy-pkgs 469d9e8d.
+
 * Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.8.4-1
 - Update to the release pinned in omarchy-pkgs 8c263bce. Build with Qt's
   private Gui module and wayland-client, which turn on xdg-foreign parents.

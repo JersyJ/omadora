@@ -1,13 +1,13 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/superwhisper-bin (1.3.1-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/superwhisper-bin (1.4.1-1).
 # Based on whelanh/omarchy-fedora (MIT).
 
-%global pkgs_commit 8c263bce0d5e99a4ca14ba3572d13d91b5e26595
+%global pkgs_commit 469d9e8d273ab8dace789a23ab22f246da4c5ec3
 %global debug_package %{nil}
 %global __strip /bin/true
 %global __brp_check_rpaths %{nil}
 
 Name:           superwhisper-bin
-Version:        1.3.1
+Version:        1.4.1
 Release:        1%{?dist}
 Summary:        Local and cloud voice dictation with Superwhisper
 
@@ -134,6 +134,9 @@ sed 's|@LIBRARY@|/opt/superwhisper/lib/fcitx5/libsuperwhisper-fcitx5|' \
 /opt/superwhisper
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.4.1-1
+- Update to 1.4.1, following omarchy-pkgs 469d9e8d.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 1.3.1-1
 - Update to 1.3.1, following omarchy-pkgs: setup-user places a newly linked
   panel in the bar's tray section.

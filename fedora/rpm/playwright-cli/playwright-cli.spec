@@ -1,4 +1,4 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/playwright-cli (0.1.25-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/playwright-cli (0.1.27-1).
 # Microsoft publishes playwright-cli only to npm. The build installs the
 # pinned tarball with npm, which fetches its exact Playwright dependencies from
 # the registry, so the COPR build needs network access. Plain JavaScript, so
@@ -6,7 +6,7 @@
 # Playwright downloads.
 
 Name:           playwright-cli
-Version:        0.1.25
+Version:        0.1.27
 Release:        1%{?dist}
 Summary:        Browser automation CLI for coding agents, from Microsoft's Playwright
 License:        Apache-2.0
@@ -83,5 +83,8 @@ HOME="$PWD/check-home" NO_UPDATE_NOTIFIER=1 node "$mod/playwright-cli.js" --help
 %{_prefix}/lib/node_modules/@playwright/cli
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.1.27-1
+- Update to 0.1.27, following omarchy-pkgs 469d9e8d.
+
 * Sat Nov 28 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.1.25-1
 - Package for Omadora, mirroring omarchy-pkgs.

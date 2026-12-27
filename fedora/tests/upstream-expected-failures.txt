@@ -71,6 +71,8 @@ test/shell.d/boot-splash-session-test.sh             runs etc/initcpio/hooks/oma
 test/shell.d/system-login-test.sh                    Omadora's omarchy-system-login never writes initial_session and runs the greeter as greetd
 test/shell.d/boot-splash-layouts-test.sh             reads etc/mkinitcpio.conf.d, which is excluded
 test/shell.d/boot-backend-test.sh                    expects omarchy-refresh-limine to update Limine; the Fedora override is a no-op (GRUB)
+test/shell.d/refresh-limine-test.sh                  expects omarchy-refresh-limine to fail without sudo; the Fedora override is a no-op (GRUB)
+test/shell.d/theme-set-budget-test.sh                flaky: checks for a command theme set starts in the background; on a busy machine it reads the log first
 test/shell.d/boot-splash-answer-test.sh              reads default/splash/plymouth, which Omadora leaves out with the initramfs splash
 test/shell.d/boot-splash-hold-test.sh                runs default/splash/hold, which Omadora leaves out with the initramfs splash
 

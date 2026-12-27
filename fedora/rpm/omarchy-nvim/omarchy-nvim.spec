@@ -4,18 +4,21 @@
 # Based on kamm3r/omadora-pkg (MIT).
 
 %global debug_package %{nil}
-%global pkgs_commit 8c263bce0d5e99a4ca14ba3572d13d91b5e26595
+%global __strip /bin/true
+%global _build_id_links none
+%global pkgs_commit 469d9e8d273ab8dace789a23ab22f246da4c5ec3
 %global starter_commit 803bc181d7c0d6d5eeba9274d9be49b287294d99
 
 Name:           omarchy-nvim
 Version:        2026.9.21
-Release:        6%{?dist}
+Release:        8%{?dist}
 Summary:        Pre-built LazyVim configuration with cached plugins
 License:        MIT
 URL:            https://github.com/LazyVim/LazyVim
 Source0:        https://github.com/LazyVim/starter/archive/%{starter_commit}.tar.gz#/%{name}-starter-%{version}.tar.gz
 Source1:        https://github.com/omacom/omarchy-pkgs/archive/%{pkgs_commit}.tar.gz#/omarchy-pkgs-%{pkgs_commit}.tar.gz
-BuildArch:      noarch
+# Mason puts compiled formatters (shfmt, stylua) into the plugin tree.
+ExclusiveArch:  x86_64
 BuildRequires:  git
 BuildRequires:  gcc
 BuildRequires:  nodejs
@@ -142,9 +145,9 @@ cp -a "$XDG_DATA_HOME/nvim" %{buildroot}%{_datadir}/%{name}/data
 rm -rf %{buildroot}%{_datadir}/%{name}/data/site/*
 mkdir -p %{buildroot}%{_datadir}/%{name}/data/site
 
-# Fix permissions to be readable by all users
-chmod -R 755 %{buildroot}%{_datadir}/%{name}
-find %{buildroot}%{_datadir}/%{name} -type f -exec chmod 644 {} \;
+# Fix permissions to be readable by all users. X keeps the execute bit on
+# files that already had it.
+chmod -R u=rwX,go=rX %{buildroot}%{_datadir}/%{name}
 
 # Restore plugin worktree modes after the package-wide chmod so users seeded
 # from /etc/skel do not need a first-login omarchy-nvim-setup cleanup pass.
@@ -185,6 +188,9 @@ ln -s omarchy-nvim-setup %{buildroot}%{_bindir}/omarchy-nvim-refresh
 /etc/skel/.local/share/nvim
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.9.21-8
+- Rebuild, following omarchy-pkgs 469d9e8d.
+
 * Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 2026.9.21-6
 - Follow omarchy-pkgs 8c263bce: the recipe's config files now sit flat in
   pkgbuilds/omarchy-nvim and are installed to the same paths as before.

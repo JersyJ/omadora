@@ -1,4 +1,4 @@
-# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-hyprland-titlebars (0.7.4-1).
+# Mirrors omacom/omarchy-pkgs pkgbuilds/omarchy-hyprland-titlebars (0.7.4-17).
 # Based on whelanh/omarchy-fedora (MIT).
 
 %global debug_package %{nil}
@@ -14,7 +14,7 @@
 
 Name:           omarchy-hyprland-titlebars
 Version:        0.7.4
-Release:        1%{?dist}
+Release:        17%{?dist}
 Summary:        Titlebars for Omarchy's floating workspace mode
 
 License:        BSD-3-Clause AND MIT
@@ -68,6 +68,9 @@ install -Dm644 LICENSE.MIT %{buildroot}%{_datadir}/licenses/%{name}/LICENSE.MIT
 %{_prefix}/lib/omarchy-hyprland-titlebars/titlebars.so
 
 %changelog
+* Sun Dec 27 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.7.4-17
+- Rebuild, following omarchy-pkgs 469d9e8d.
+
 * Sun Dec 06 2026 Dominik Lichnovsky <dlichnovsky1@gmail.com> - 0.7.4-1
 - Update to 0.7.4 for Hyprland 0.57.2, following omarchy-pkgs 8c263bce. The
   plugin now links hyprgraphics.

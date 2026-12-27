@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # omarchy:summary=Update Flatpak apps if any are installed
+# omarchy:args=[--pending]
 
 # Fedora fork: there is no AUR. Apps from outside the RPM repositories come
 # from Flathub instead (fedora/packages/map.tsv), so this step updates those.
@@ -10,7 +11,28 @@
 # a runtime an update newly needs falls under Flatpak's own rule for wheel.
 # Upstream's GOROOT/GOBIN reset is for Go PKGBUILDs, which Flatpak never
 # builds. Upstream's catalog has no Flatpak heading, so it stays in English.
-if omarchy-cmd-present flatpak && [[ -n $(flatpak list --system --app --columns=application 2>/dev/null) ]]; then
+# --pending exits 0 when Flatpak apps are installed, as upstream's does for AUR
+# packages, so omarchy update asks for sudo only then.
+
+mode=run
+while (( $# )); do
+  case $1 in
+    --pending) mode=pending ;;
+    *) echo "Unknown option: $1" >&2; exit 1 ;;
+  esac
+  shift
+done
+
+installed() {
+  omarchy-cmd-present flatpak && [[ -n $(flatpak list --system --app --columns=application 2>/dev/null) ]]
+}
+
+if [[ $mode == "pending" ]]; then
+  installed
+  exit
+fi
+
+if installed; then
   echo -e "\e[32m\nUpdate Flatpak apps\e[0m"
   flatpak update --system -y --noninteractive || exit 1
   echo

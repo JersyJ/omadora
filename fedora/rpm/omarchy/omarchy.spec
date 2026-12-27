@@ -52,6 +52,14 @@ Requires:       xorg-x11-server-Xwayland
 # omarchy-update records the update with script(1), which Arch ships in
 # util-linux and Fedora in a subpackage
 Requires:       util-linux-script
+# Commands Arch ships inside packages every install has, and Fedora splits out
+# (found by comparing the commands Omarchy calls with an installed machine):
+# openssl checks T3 Code's download; pactl sets volume, outputs and inputs;
+# pw-dump and pw-link serve the speaker tuning; v4l2-ctl lists webcams.
+Requires:       openssl
+Requires:       pulseaudio-utils
+Requires:       pipewire-utils
+Requires:       v4l-utils
 # The login screen (default/splash/greeter) runs under greetd. Omadora keeps
 # Plymouth in a dracut initramfs, so not the PKGBUILD's sway, seatd,
 # wlroots0.20 and inotify-tools: they run upstream's initramfs boot splash.

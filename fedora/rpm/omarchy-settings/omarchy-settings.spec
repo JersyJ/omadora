@@ -218,8 +218,11 @@ cp -a default/plymouth/. %{buildroot}%{_datadir}/plymouth/themes/omarchy/
 # System font.
 install -D -m 0644 default/fonts/omarchy/omarchy.ttf %{buildroot}%{_datadir}/fonts/omarchy/omarchy.ttf
 
-# systemd sleep hook.
-install -D -m 0755 default/systemd/system-sleep/unmount-fuse %{buildroot}%{_prefix}/lib/systemd/system-sleep/unmount-fuse
+# systemd sleep hooks: unmount-fuse, and the battery drain and S0ix record the
+# power panel shows (omarchy-battery-status).
+for hook in unmount-fuse omarchy-sleep-stats; do
+  install -D -m 0755 "default/systemd/system-sleep/$hook" %{buildroot}%{_prefix}/lib/systemd/system-sleep/"$hook"
+done
 
 # Temporary passwordless sudo: the grant command and its library live here.
 install -d %{buildroot}%{_bindir} "$share/bin"
